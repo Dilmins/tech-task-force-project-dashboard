@@ -11,12 +11,22 @@
     return g;
   }
 
+  // An open eye while the password is hidden; a crossed-out eye while it is visible.
+  function eye(crossed) {
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>' +
+      (crossed ? '<line x1="3" y1="3" x2="21" y2="21"/>' : "") + "</svg>";
+  }
+
   function showLogin(auth) {
-    var g = gate('<h2>My Projects Dashboard</h2><form id="login" class="row"><input type="password" id="pw" required autocomplete="current-password" placeholder="Team password" aria-label="Team password" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:150px;min-height:40px"><button type="button" id="pwshow" aria-controls="pw" aria-pressed="false" style="min-height:40px;min-width:64px">Show</button><button class="primary" type="submit" style="min-height:40px">Open</button></form><div class="meta" id="loginmsg" role="alert"></div>');
+    var g = gate('<h2>My Projects Dashboard</h2><form id="login" class="row"><input type="password" id="pw" required autocomplete="current-password" placeholder="Team password" aria-label="Team password" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:150px;min-height:40px"><button type="button" id="pwshow" aria-controls="pw" aria-pressed="false" aria-label="Show password" title="Show password" style="min-height:40px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0">' + eye(false) + '</button><button class="primary" type="submit" style="min-height:40px">Open</button></form><div class="meta" id="loginmsg" role="alert"></div>');
     g.querySelector("#pwshow").addEventListener("click", function () {
       var pw = g.querySelector("#pw"), show = pw.type === "password";
       pw.type = show ? "text" : "password";
-      this.textContent = show ? "Hide" : "Show";
+      var label = show ? "Hide password" : "Show password";
+      this.innerHTML = eye(show);
+      this.setAttribute("aria-label", label);
+      this.title = label;
       this.setAttribute("aria-pressed", String(show));
       pw.focus();
     });
