@@ -769,9 +769,62 @@ function sanitizeBackup(raw){
   if(total>5000)throw new Error("too big");
   return out;
 }
+/* A charter update changes only what the charter changed. Each change carries the old and new value,
+   and is applied only if the dashboard still holds the old one, so your own edits are never overwritten.
+   It never deletes, never reopens a finished task, and leaves ticks, priority and reminders alone. */
+function planCharter(raw){
+  var add=raw.add||{}, change=raw.change||{}, out={asOf:d_(raw.asOf),ops:[],added:0,edited:0,kept:[],missing:0};
+  function listOf(o){return Object.keys(o||{}).map(function(id){return Object.assign({},o[id],{id:id});});}
+  var ap=listOf(add.projects), at=listOf(add.tasks);
+  if(ap.length||at.length){
+    var clean=sanitizeBackup({projects:ap,tasks:at,notes:{}});
+    Object.keys(clean.projects).forEach(function(id){if(!projectById(id)){out.ops.push(["set","projects/"+id,clean.projects[id]]);out.added++;}});
+    Object.keys(clean.tasks).forEach(function(id){if(!S.tasks.some(function(t){return t.id===id;})){out.ops.push(["set","tasks/"+id,clean.tasks[id]]);out.added++;}});
+  }
+  var rules={
+    projects:{name:function(v){return !!s_(v,200).trim();},stage:function(v){return STAGES.indexOf(v)>-1;},rag:function(v){return RAGS.indexOf(v)>-1;}},
+    tasks:{title:function(v){return !!s_(v,500).trim();},due:function(v){return v===""||!!d_(v);},note:function(v){return typeof v==="string"&&v.length<=20000;}}
+  };
+  Object.keys(rules).forEach(function(coll){
+    var items=change[coll]||{};
+    Object.keys(items).forEach(function(id){
+      if(!ID_RE.test(id))return;
+      var cur=coll==="projects"?projectById(id):S.tasks.filter(function(t){return t.id===id;})[0];
+      if(!cur){out.missing++;return;}
+      var c=items[id], upd={}, label=cur.title||cur.name;
+      Object.keys(rules[coll]).forEach(function(f){
+        var pair=c[f]; if(!Array.isArray(pair)||!rules[coll][f](pair[1]))return;
+        var now=cur[f]==null?"":cur[f];
+        if(now===pair[1])return;
+        if(now===pair[0])upd[f]=pair[1];else out.kept.push(label+" ("+f+")");
+      });
+      if(coll==="tasks"&&Array.isArray(c.done)&&c.done[1]===true&&!cur.done){upd.done=true;upd.doneAt=d_(c.doneAt)||today();}
+      if(Object.keys(upd).length){out.ops.push(["update",coll+"/"+id,upd]);out.edited++;}
+    });
+  });
+  return out;
+}
+async function applyCharter(){
+  var ops=plan.charter.ops;
+  try{
+    for(var i=0;i<ops.length;i+=10){
+      importing="Updating "+Math.min(i+10,ops.length)+" of "+ops.length+"...";renderImport();
+      await Promise.all(ops.slice(i,i+10).map(function(o){return db.doc(o[1])[o[0]](o[2]);}));
+    }
+    plan=null;importing="";renderImport();toast("Charter update applied.");
+  }catch(err){importing="";renderImport();toast("The update stopped part-way. Choose the file again to finish it.");}
+}
+function renderCharter(box){
+  var c=plan.charter;
+  box.innerHTML='<section class="panel remind" aria-label="Charter update"><strong>Charter update'+(c.asOf?" as of "+niceY(c.asOf):"")+'</strong>'+
+    '<div class="meta" style="margin:4px 0 8px">'+c.added+' to add, '+c.edited+' to change.'+(c.missing?' '+c.missing+' skipped because they are not on this dashboard.':'')+'</div>'+
+    (c.kept.length?'<div class="meta" style="margin-bottom:8px">Kept as you edited them: '+c.kept.slice(0,8).map(esc).join("; ")+(c.kept.length>8?"; and "+(c.kept.length-8)+" more":"")+'.</div>':'')+
+    (importing?'<div>'+esc(importing)+'</div>':'<div class="row">'+(c.ops.length?'<button class="primary" data-imp="charter">Apply update</button>':'<span>Nothing to change.</span>')+'<button data-imp="cancel">Close</button></div>')+'</section>';
+}
 function renderImport(){
   var box=document.getElementById("importbox");
   if(!plan){box.innerHTML="";return;}
+  if(plan.charter){renderCharter(box);return;}
   var d=plan.data, np=Object.keys(d.projects).length, nt=Object.keys(d.tasks).length, nn=Object.keys(d.notes).length;
   box.innerHTML='<section class="panel remind" aria-label="Restore a backup"><strong>Restore from '+esc(plan.name)+'</strong><div class="meta" style="margin:4px 0 8px">'+np+' projects, '+nt+' tasks and '+nn+' weekly notes'+(d.skipped?' ('+d.skipped+' incomplete items skipped)':'')+'.</div>'+
     (importing?'<div>'+esc(importing)+'</div>':'<div class="row"><button class="primary" data-imp="merge">Restore and keep my current data</button><button data-imp="replace">Replace everything</button><button data-imp="cancel">Cancel</button></div>'+
@@ -801,7 +854,7 @@ document.getElementById("fileImport").addEventListener("change",function(e){
   if(f.size>8*1024*1024){toast("That file is too large to be a backup.");e.target.value="";return;}
   var r=new FileReader();
   r.onload=function(){
-    try{plan={name:f.name,data:sanitizeBackup(JSON.parse(r.result))};renderImport();}
+    try{var raw=JSON.parse(r.result);plan=raw&&raw.kind==="charter-update"?{name:f.name,charter:planCharter(raw)}:{name:f.name,data:sanitizeBackup(raw)};renderImport();}
     catch(err){plan=null;renderImport();toast("That file isn't a backup from this dashboard.");}
     e.target.value="";
   };
@@ -811,6 +864,7 @@ document.getElementById("importbox").addEventListener("click",function(e){
   var b=e.target.closest("[data-imp]"); if(!b||importing||!db)return;
   var k=b.getAttribute("data-imp");
   if(k==="cancel"){plan=null;renderImport();return;}
+  if(k==="charter"){applyCharter();return;}
   if(k==="replace"&&!b.classList.contains("armed")){
     b.classList.add("armed");b.textContent="Click again to replace";
     setTimeout(function(){if(b.isConnected&&b.classList.contains("armed")){b.classList.remove("armed");b.textContent="Replace everything";}},3000);
