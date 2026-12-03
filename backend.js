@@ -12,7 +12,14 @@
   }
 
   function showLogin(auth) {
-    var g = gate('<h2>My Projects Dashboard</h2><form id="login" class="row"><input type="password" id="pw" required autocomplete="current-password" placeholder="Team password" aria-label="Team password" style="flex:1;min-width:180px;min-height:40px"><button class="primary" type="submit">Open</button></form><div class="meta" id="loginmsg" role="alert"></div>');
+    var g = gate('<h2>My Projects Dashboard</h2><form id="login" class="row"><input type="password" id="pw" required autocomplete="current-password" placeholder="Team password" aria-label="Team password" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:150px;min-height:40px"><button type="button" id="pwshow" aria-controls="pw" aria-pressed="false" style="min-height:40px;min-width:64px">Show</button><button class="primary" type="submit" style="min-height:40px">Open</button></form><div class="meta" id="loginmsg" role="alert"></div>');
+    g.querySelector("#pwshow").addEventListener("click", function () {
+      var pw = g.querySelector("#pw"), show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      this.textContent = show ? "Hide" : "Show";
+      this.setAttribute("aria-pressed", String(show));
+      pw.focus();
+    });
     g.querySelector("#login").addEventListener("submit", function (e) {
       e.preventDefault();
       var msg = g.querySelector("#loginmsg");
