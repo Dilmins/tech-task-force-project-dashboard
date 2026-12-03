@@ -18,6 +18,20 @@
       (crossed ? '<line x1="3" y1="3" x2="21" y2="21"/>' : "") + "</svg>";
   }
 
+  // Says why sign-in failed, so the fix is clear.
+  function reason(code) {
+    code = code || "unknown";
+    var text = {
+      "auth/operation-not-allowed": "Email/Password sign-in is switched off in Firebase.",
+      "auth/configuration-not-found": "Authentication isn't set up in Firebase yet.",
+      "auth/user-disabled": "The team user is disabled in Firebase.",
+      "auth/too-many-requests": "Too many tries. Wait a few minutes, then try again.",
+      "auth/network-request-failed": "No connection. Check your internet and try again."
+    }[code];
+    if (!text) text = "Wrong password, or the user " + cfg.teamEmail + " hasn't been added in Firebase.";
+    return text + " (" + code + ")";
+  }
+
   function showLogin(auth) {
     var g = gate('<h2>My Projects Dashboard</h2><form id="login" class="row"><input type="password" id="pw" required autocomplete="current-password" placeholder="Team password" aria-label="Team password" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:150px;min-height:40px"><button type="button" id="pwshow" aria-controls="pw" aria-pressed="false" aria-label="Show password" title="Show password" style="min-height:40px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0">' + eye(false) + '</button><button class="primary" type="submit" style="min-height:40px">Open</button></form><div class="meta" id="loginmsg" role="alert"></div>');
     g.querySelector("#pwshow").addEventListener("click", function () {
@@ -35,7 +49,7 @@
       var msg = g.querySelector("#loginmsg");
       msg.textContent = "Checking...";
       auth.signInWithEmailAndPassword(cfg.teamEmail, g.querySelector("#pw").value)
-        .catch(function () { msg.textContent = "That password didn't work. Check it and try again."; });
+        .catch(function (err) { msg.textContent = reason(err && err.code); });
     });
     g.querySelector("#pw").focus();
   }
