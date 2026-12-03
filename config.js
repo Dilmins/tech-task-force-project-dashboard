@@ -2,10 +2,10 @@
 // These values identify the project. They are not a password; access is controlled by firestore.rules.
 window.DASHBOARD_CONFIG = {
   firebase: {
-    apiKey: "PASTE_API_KEY",
-    authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-    projectId: "PASTE_PROJECT_ID",
-    appId: "PASTE_APP_ID"
+    apiKey: "AIzaSyC8ZR99gCuxFRoSszS1Nl7jRL8wpoRu2gA",
+    authDomain: "t2030-dashboard.firebaseapp.com",
+    projectId: "t2030-dashboard",
+    appId: "1:572885861441:web:57f9e63da03637508bb2c0"
   },
   // The one shared sign-in you create under Authentication > Users.
   // Visitors only type its password. Use the same address in firestore.rules.
