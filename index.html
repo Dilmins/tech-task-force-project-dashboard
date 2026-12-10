@@ -303,11 +303,11 @@ button.primary:hover{filter:brightness(1.08)}
 :focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
 
 /* header: deep tea green with faint terrace contour lines */
-.band{position:relative;overflow:hidden;background:var(--brand)}
-.band::before{content:"";position:absolute;inset:-40px -200px;pointer-events:none;opacity:.16;
+.band{position:relative;background:var(--brand);z-index:10}
+.band::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='120' viewBox='0 0 400 120'%3E%3Cg fill='none' stroke='%2387BA41' stroke-width='1.4'%3E%3Cpath d='M0 20 Q100 0 200 20 T400 20'/%3E%3Cpath d='M0 50 Q100 30 200 50 T400 50'/%3E%3Cpath d='M0 80 Q100 60 200 80 T400 80'/%3E%3Cpath d='M0 110 Q100 90 200 110 T400 110'/%3E%3C/g%3E%3C/svg%3E");
   background-size:400px 120px;animation:terrace 60s linear infinite}
-@keyframes terrace{to{transform:translateX(400px)}}
+@keyframes terrace{to{background-position:400px 0}}
 .top{position:relative;padding-block:14px}
 .brandmark{display:flex;align-items:center;gap:14px;min-width:0}
 .logochip{flex:none;background:#fff;border-radius:12px;padding:6px 9px;display:flex;box-shadow:0 2px 10px rgba(0,0,0,.18)}
@@ -382,14 +382,14 @@ input[type=text]:focus,input[type=date]:focus,select:focus,textarea:focus{border
 .lf.hi::before{box-shadow:0 0 0 3px color-mix(in srgb,var(--bar-Red) 30%,transparent)}
 .lf .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:var(--ink)}
 .lf:hover,.lf:focus-visible{z-index:6;outline:none;scale:1.3}
-.lf .tip{display:none;position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:250px;
-  background:var(--ink);color:var(--bg);font-size:12px;line-height:1.4;text-align:left;padding:7px 10px;border-radius:9px;white-space:normal;pointer-events:none;
-  box-shadow:0 8px 20px rgba(0,0,0,.25)}
-.lf.r .tip{left:auto;right:-4px;transform:none;transform-origin:100% 100%}
-.lf.l .tip{left:-4px;transform:none;transform-origin:0 100%}
-.lf:hover .tip,.lf:focus-visible .tip{display:block}
-.lf .tip b{display:block;font-weight:600}
-.lf .tip span{display:block;opacity:.8}
+.lf .tip{display:none}
+.lf{cursor:pointer}
+#gtip{position:fixed;z-index:60;display:none;max-width:min(280px,calc(100vw - 16px));background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.45;
+  padding:8px 11px;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.28);pointer-events:none;font-family:var(--font-body)}
+#gtip.show{display:block;animation:fade .12s ease-out}
+#gtip b{display:block;font-weight:700;margin-bottom:2px}
+#gtip span{display:block;opacity:.9;padding-left:10px;text-indent:-10px}
+#gtip span::before{content:"- "}
 .gnone{font-size:12px;color:var(--muted);padding-left:8px}
 .gtoday{position:absolute;top:0;bottom:0;width:0;z-index:4;pointer-events:none}
 .gtoday::after{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:var(--bad);transform-origin:top}
@@ -479,7 +479,47 @@ button.showmore:hover{background:var(--leaf-soft)}
   .glegend{gap:10px;font-size:11.5px}
   .card{padding:14px}
   .card:hover{transform:none}
+  nav button{padding:11px 6px;font-size:14px;flex:1 1 0;min-width:0}
+  nav button::after{left:8px;right:8px}
 }
+
+/* ---------- at-a-glance layer: compact cards, details on demand ---------- */
+.wrap{max-width:1180px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.card.open{grid-column:1/-1}
+.card.mini{gap:12px}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mhead h3{margin:0}
+.mhead .tag{flex:none;margin-top:3px}
+.mfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto}
+.flags{display:flex;gap:6px;flex-wrap:wrap}
+.flag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.flag.over{background:var(--bad-bg);color:var(--bad)} .flag.soon{background:var(--warn-bg);color:var(--warn)} .flag.calm{background:var(--good-bg);color:var(--good)}
+button.opener{border:0;background:var(--accent);color:var(--accent-ink);font-weight:600;border-radius:999px;padding:7px 14px;min-height:36px;display:inline-flex;align-items:center;gap:8px}
+button.opener span{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+button.opener:hover span{transform:rotate(-45deg) translate(2px,2px)}
+button.closecard{align-self:flex-end;border:0;background:var(--bg);border-radius:999px;font-weight:600;font-size:13px;padding:5px 14px;min-height:32px;margin-bottom:-6px}
+button.closecard:hover{background:var(--leaf-soft)}
+.card.open{animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+details.remind>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:2px 0}
+details.remind>summary::-webkit-details-marker{display:none}
+details.remind>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .2s;align-self:center;margin-right:2px}
+details.remind[open]>summary::before{transform:rotate(45deg)}
+details.remind[open]>summary{margin-bottom:6px}
+
+/* ---------- collapsible project cards ---------- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h3.mhead,h3.ptitle{margin:0;font-family:var(--font-head);font-size:19px;font-weight:500;display:flex;align-items:center;gap:8px}
+h3.mhead{justify-content:space-between}
+button.ctoggle{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:10px;min-height:36px;border-radius:8px;font:inherit;color:inherit;min-width:0;overflow-wrap:anywhere}
+button.ctoggle:hover{color:var(--accent)}
+button.ctoggle:focus-visible{outline:2px solid var(--leaf);outline-offset:3px}
+.chev{flex:none;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .25s;margin:0 2px}
+button.ctoggle[aria-expanded=true] .chev{transform:rotate(45deg) translate(-2px,-2px)}
+.card.mini{cursor:pointer}
+.card.mini:hover h3 .ctoggle{color:var(--accent)}
+.morehint{font-size:12.5px;color:var(--muted)}
+.card.mini:hover .morehint{color:var(--accent)}
 
 </style>
 
@@ -607,9 +647,9 @@ function completeTask(id){
     return db.collection("tasks").add({projectId:t.projectId,title:t.title,due:nd,remind:t.remind===undefined?"":t.remind,snoozeUntil:"",high:!!t.high,repeat:t.repeat,done:false,doneAt:""}).then(function(){toast("Done. Next one is due "+nice(nd)+".");});
   }).catch(function(){toast("Couldn't save that. Check your connection and try again.");});
 }
-function projTitle(p){
+function projTitle(p,canFold){
   if(editingProj===p.id)return '<form class="row" data-form="editproject"><input type="text" id="ep-'+p.id+'" name="name" value="'+esc(p.name)+'" required aria-label="Project name"><button class="primary" type="submit">Save</button><button type="button" data-act="cancelproj">Cancel</button></form>';
-  return '<h3>'+esc(p.name)+' <button class="x" data-act="editproj" aria-label="Rename project" title="Rename project">&#9998;</button></h3>';
+  return '<h3 class="ptitle">'+(canFold?'<button class="ctoggle" data-act="opencard" aria-expanded="true" title="Hide details"><span class="chev"></span><span class="vh">Hide details of </span>'+esc(p.name)+'</button>':esc(p.name))+' <button class="x" data-act="editproj" aria-label="Rename project" title="Rename project">&#9998;</button></h3>';
 }
 function prioTag(t){return t.high?' <span class="tag rag-Red">High</span>':"";}
 function prioBtn(t){var on=!!t.high, lbl=on?"Remove high priority":"Mark as high priority";return '<button class="x'+(on?" on":"")+'" data-act="prio" aria-pressed="'+on+'" aria-label="'+lbl+'" title="'+lbl+'">'+(on?"&#9733;":"&#9734;")+'</button>';}
@@ -638,7 +678,7 @@ function dueReminders(){var td=today();return S.tasks.filter(function(x){var p=p
 
 /* ---------- views ---------- */
 function render(){
-  pending=false;
+  pending=false; if(typeof hideTip==="function")hideTip();
   if(ready()&&!filterInit){filterInit=true;initFilter();}
   if(pendingPid&&projectById(pendingPid))pendingPid="";
   if(filterPid&&ready()&&filterPid!==pendingPid&&!projectById(filterPid))filterPid=firstLive();
@@ -682,7 +722,7 @@ function modalHtml(kind){
   var rows="", count=0;
   if(kind==="projects"){
     var ps=liveProjects(); count=ps.length;
-    rows=ps.map(function(p){return '<button class="dlgrow" data-open="'+p.id+'"><span><strong>'+esc(p.name)+'</strong><br><span class="meta">'+esc(p.stage)+" &middot; "+tasksOf(p.id,false).length+' pending</span></span><span class="tag rag-'+p.rag+'">'+p.rag+'</span></button>';}).join("");
+    rows=ps.map(function(p){return '<button class="dlgrow" data-open="'+p.id+'"><span><strong>'+esc(p.name)+'</strong><br><span class="meta">'+esc(p.stage)+", "+tasksOf(p.id,false).length+' pending</span></span><span class="tag rag-'+p.rag+'">'+RAG_WORD[p.rag]+'</span></button>';}).join("");
   }else{
     var ts=setsFor(kind).sort(cmpTasks); count=ts.length;
     rows=ts.map(function(t){var p=projectById(t.projectId);return '<button class="dlgrow" data-open="'+t.projectId+'"><span><strong>'+esc(t.title)+'</strong>'+prioTag(t)+'<br><span class="meta">'+esc(p?p.name:"")+'</span></span>'+(t.due?dueLabel(t.due):'<span class="due">No date</span>')+'</button>';}).join("");
@@ -721,8 +761,9 @@ function viewDash(){
   h+=ganttHtml();
   h+=filterBar();
   var rem=dueReminders().filter(function(t){return showTask(t);});
-  if(rem.length)h+='<section class="panel remind" aria-label="Reminders"><strong>Reminders ('+rem.length+')</strong> <span class="meta">from all projects</span><ul class="tasks">'+(expanded.__rem?rem:rem.slice(0,REM_LIMIT)).map(function(t){var p=projectById(t.projectId);
-    return '<li class="tk" data-tid="'+t.id+'"><div class="trow"><span class="t">'+esc(t.title)+prioTag(t)+' <span class="meta">&mdash; '+esc(p?p.name:"")+'</span></span></div><div class="tmeta flush">'+dueLabel(t.due)+(reminderPoint(t).why?'<span>'+reminderPoint(t).why+'</span>':'')+'<button class="link" data-act="gotit" title="Hide until the next reminder date">Got it</button><button class="link" data-act="remdone">Done</button><select class="snz" data-act="snooze" aria-label="Snooze this reminder"><option value="">Snooze...</option><option value="1">Until tomorrow</option><option value="3">For 3 days</option><option value="7">For 1 week</option><option value="14">For 2 weeks</option></select></div></li>';}).join("")+'</ul>'+(rem.length>REM_LIMIT?'<button class="showmore" data-act="remmore" aria-expanded="'+!!expanded.__rem+'">'+(expanded.__rem?"Show fewer":"Show all "+rem.length+" reminders")+'</button>':"")+'</section>';
+  var remOver=rem.filter(function(t){return t.due&&t.due<today();}).length;
+  if(rem.length)h+='<details class="panel remind" data-fold="rem"'+(folds.rem?" open":"")+'><summary><strong>Needs attention ('+rem.length+')</strong> <span class="meta">'+(remOver?remOver+' overdue, ':'')+(rem.length-remOver)+' coming up</span></summary><ul class="tasks">'+(expanded.__rem?rem:rem.slice(0,REM_LIMIT)).map(function(t){var p=projectById(t.projectId);
+    return '<li class="tk" data-tid="'+t.id+'"><div class="trow"><span class="t">'+esc(t.title)+prioTag(t)+' <span class="meta">&mdash; '+esc(p?p.name:"")+'</span></span></div><div class="tmeta flush">'+dueLabel(t.due)+(reminderPoint(t).why?'<span>'+reminderPoint(t).why+'</span>':'')+'<button class="link" data-act="gotit" title="Hide until the next reminder date">Got it</button><button class="link" data-act="remdone">Done</button><select class="snz" data-act="snooze" aria-label="Snooze this reminder"><option value="">Snooze...</option><option value="1">Until tomorrow</option><option value="3">For 3 days</option><option value="7">For 1 week</option><option value="14">For 2 weeks</option></select></div></li>';}).join("")+'</ul>'+(rem.length>REM_LIMIT?'<button class="showmore" data-act="remmore" aria-expanded="'+!!expanded.__rem+'">'+(expanded.__rem?"Show fewer":"Show all "+rem.length+" reminders")+'</button>':"")+'</details>';
   var newProject='<details '+foldAttr("newproj",!liveProjects().length)+'><summary>+ New project</summary><form class="row" data-form="project"><input type="text" id="new-project-name" name="name" placeholder="Project name" required aria-label="Project name">'+
     '<select name="stage" id="new-project-stage" aria-label="Stage">'+STAGES.map(function(s){return "<option>"+s+"</option>";}).join("")+'</select><button class="primary" type="submit">Add project</button></form></details>';
   if(!ps.length)h+=qOf()?'<div class="panel hero"><b>No tasks match your search</b>Try a different keyword, or clear the search.</div>':filterPid?'<div class="panel hero"><b>No ongoing project matches</b>The selected project is finished. Choose All projects to see the rest.</div>':'<div class="panel hero"><b>No ongoing projects yet</b>Add a project under New project below. Then add its tasks, tick them off as you finish, and use the Weekly Update tab for your supervisors.</div>';
@@ -735,9 +776,11 @@ function viewDash(){
 var expanded={}, CARD_LIMIT=5, REM_LIMIT=5;
 function projectCard(p,compact,idx){
   var oAll=tasksOf(p.id,false), o=oAll.filter(showTask).sort(cmpTasks), d=tasksOf(p.id,true), total=oAll.length+d.length, pct=total?Math.round(d.length*100/total):0;
-  var h='<article class="card" data-pid="'+p.id+'" style="--i:'+(idx||0)+'"><div class="chead"><div>'+projTitle(p)+'<div class="row" style="margin-top:6px">'+
+  var isOpen=!compact||cardOpen[p.id]||!!qOf()||editingProj===p.id||(editing&&oAll.some(function(t){return t.id===editing;}));
+  if(!isOpen)return miniCard(p,oAll,d.length,total,pct,idx);
+  var h='<article class="card open" data-pid="'+p.id+'" style="--i:'+(idx||0)+'">'+'<div class="chead"><div>'+projTitle(p,compact&&!qOf())+'<div class="row" style="margin-top:6px">'+
     '<select data-act="stage" id="stage-'+p.id+'" aria-label="Stage of '+esc(p.name)+'">'+STAGES.map(function(s){return "<option"+(s===p.stage?" selected":"")+">"+s+"</option>";}).join("")+"</select>"+
-    '<select data-act="rag" id="rag-'+p.id+'" class="pill rag-'+p.rag+'" aria-label="Status of '+esc(p.name)+'">'+RAGS.map(function(s){return "<option"+(s===p.rag?" selected":"")+">"+s+"</option>";}).join("")+"</select></div></div>"+
+    '<select data-act="rag" id="rag-'+p.id+'" class="pill rag-'+p.rag+'" aria-label="Status of '+esc(p.name)+'">'+RAGS.map(function(s){return '<option value="'+s+'"'+(s===p.rag?" selected":"")+'>'+RAG_WORD[s]+"</option>";}).join("")+"</select></div></div>"+
     '<div class="row" style="flex-wrap:nowrap;gap:2px"><button class="link" data-act="archive" data-confirm="Sure?" title="Move to finished projects">Finish</button><button class="link" data-act="delproject" data-confirm="Delete all?" title="Delete this project and all its tasks">Delete</button></div></div>'+
     stageTrack(p)+cardSummary(p,oAll,d.length,total,pct);
   h+='<form class="addtask" data-form="task"><input type="text" id="tt-'+p.id+'" name="title" placeholder="Add a task" required aria-label="Task title"><input type="date" id="td-'+p.id+'" name="due" aria-label="Due date"><button class="primary" type="submit">Add</button><details '+foldAttr("opts-"+p.id)+'><summary>More options</summary><div class="row">'+remindSelect("0","tr-"+p.id)+repeatSelect("","rp-"+p.id)+'<label class="meta"><input type="checkbox" name="high"> High priority</label></div></details></form>';
@@ -823,6 +866,17 @@ function saveNote(pid,key,value){
 }
 
 /* ---------- brand layer: timeline, card summary, motion ---------- */
+var RAG_WORD={Green:"On track",Amber:"At risk",Red:"Delayed"}, cardOpen={};
+try{cardOpen=JSON.parse(localStorage.getItem("pd.open")||"{}")||{};}catch(e){cardOpen={};}
+try{if(localStorage.getItem("pd.gantt")==="0")folds.gantt=false;}catch(e){}
+function saveOpen(){try{localStorage.setItem("pd.open",JSON.stringify(cardOpen));}catch(e){}}
+function miniCard(p,open,doneN,total,pct,idx){
+  var td=today(), we=weekEnd(mondayOf(new Date()));
+  var ov=open.filter(function(t){return !t.archived&&t.due&&t.due<td;}).length, wk=open.filter(function(t){return !t.archived&&t.due&&t.due>=td&&t.due<=we;}).length;
+  var flags=(ov?'<span class="flag over">'+ov+' overdue</span>':'')+(wk?'<span class="flag soon">'+wk+' due this week</span>':'')+(!ov&&!wk?'<span class="flag calm">Nothing due this week</span>':'');
+  return '<article class="card mini" data-pid="'+p.id+'" style="--i:'+(idx||0)+'"><h3 class="mhead"><button class="ctoggle" data-act="opencard" aria-expanded="false" title="Show details"><span class="chev"></span><span class="vh">Show details of </span>'+esc(p.name)+'</button><span class="tag rag-'+p.rag+'">'+RAG_WORD[p.rag]+'</span></h3>'+
+    stageTrack(p)+cardSummary(p,open,doneN,total,pct)+'<div class="mfoot"><div class="flags">'+flags+'</div><span class="morehint" aria-hidden="true">'+(function(n){return n+(n===1?' open task':' open tasks');})(open.filter(function(t){return !t.archived;}).length)+'</span></div></article>';
+}
 var STAGE_TIPS={"R&D":"Research","Experiment":"Experiment","Pilot":"Pilot","Implementation":"Implementation"};
 function stageTrack(p){
   var k=STAGES.indexOf(p.stage);
@@ -830,9 +884,9 @@ function stageTrack(p){
     '</div><div class="stagelabels" aria-hidden="true">'+STAGES.map(function(s,i){return '<span'+(i===k?' class="cur"':'')+'>'+esc(s)+'</span>';}).join("")+'</div></div>';
 }
 function cardSummary(p,open,doneN,total,pct){
-  var nx=open.filter(function(t){return t.due;}).sort(sortOpen)[0];
+  var nx=open.filter(function(t){return t.due&&!t.archived;}).sort(sortOpen)[0];
   var line=nx?'<span class="meta">Next milestone</span><b title="'+esc(nx.title)+'">'+esc(nx.title)+'</b><span class="meta">'+dueLabel(nx.due)+'</span>':'<b>No dated tasks ahead</b>';
-  return '<div class="cardsum"><div class="ring" style="--p:'+pct+'" role="img" aria-label="'+pct+'% of tasks done"><span>'+pct+'%</span></div><div class="nx">'+line+'<span class="meta">'+doneN+' of '+total+' tasks done</span></div></div>';
+  return '<div class="cardsum"><div class="ring" style="--p:'+pct+'" role="img" aria-label="'+pct+'% of tasks done"><span>'+pct+'%</span></div><div class="nx">'+line+'<span class="meta">'+doneN+' of '+total+(total===1?' task':' tasks')+' done</span></div></div>';
 }
 function ganttHtml(){
   var ps=liveProjects(); if(!ps.length)return "";
@@ -860,16 +914,23 @@ function ganttHtml(){
       var ds=dated.map(function(t){return t.due;}).sort(), a=pos(ds[0]), b=pos(ds[ds.length-1]);
       var l=Math.max(0,a), r=Math.min(100,b); if(r-l<0.8)r=Math.min(100,l+0.8);
       if(r>0&&l<100)track+='<div class="gbar '+p.rag+(a<0?" cutl":"")+(b>100?" cutr":"")+'" style="left:'+l.toFixed(2)+'%;width:'+(r-l).toFixed(2)+'%"><i style="width:'+pct+'%"></i></div>';
-      var groups={};
-      dated.forEach(function(t){(groups[t.due]=groups[t.due]||[]).push(t);});
-      Object.keys(groups).sort().forEach(function(d,j){
-        var x=pos(d); if(x<0||x>100)return;
-        var g=groups[d], openT=g.filter(function(t){return !t.done;}), cls="done";
-        if(openT.length){cls=d<td?"over":d<=we?"soon":"open";}
+      /* leaves closer than about a week (on this scale) merge into one, so the timeline stays readable and tappable */
+      var thr=Math.max(3,Math.round(span*0.025)), byDate={}, clusters=[];
+      dated.forEach(function(t){(byDate[t.due]=byDate[t.due]||[]).push(t);});
+      Object.keys(byDate).sort().forEach(function(d){
+        var c=clusters[clusters.length-1];
+        if(c&&(parse(d)-parse(c.d0))/864e5<=thr){c.items=c.items.concat(byDate[d]);c.d1=d;}
+        else clusters.push({d0:d,d1:d,items:byDate[d].slice()});
+      });
+      clusters.forEach(function(c,j){
+        var x=pos(c.d0); if(x<0||x>100)return;
+        var g=c.items, openT=g.filter(function(t){return !t.done;}), cls="done";
+        if(openT.length){var firstOpen=openT.map(function(t){return t.due;}).sort()[0];cls=firstOpen<td?"over":firstOpen<=we?"soon":"open";}
         var hi=openT.some(function(t){return t.high;});
-        var names=g.slice(0,4).map(function(t){return '<span>'+(t.done?"Done: ":"")+esc(t.title)+'</span>';}).join("")+(g.length>4?'<span>and '+(g.length-4)+' more</span>':"");
-        var lbl=niceY(d)+": "+g.map(function(t){return (t.done?"done, ":"")+t.title;}).join("; ");
-        track+='<button type="button" class="lf '+cls+(hi?" hi":"")+(x>80?" r":x<12?" l":"")+'" data-act="lane" style="left:'+x.toFixed(2)+'%;--j:'+j+'" aria-label="'+esc(lbl)+'">'+(g.length>1?'<span class="n">'+g.length+'</span>':"")+'<span class="tip" aria-hidden="true"><b>'+(cls==="over"?"Overdue, ":"")+niceY(d)+'</b>'+names+'</span></button>';
+        var range=c.d0===c.d1?niceY(c.d0):nice(c.d0)+" to "+niceY(c.d1);
+        var names=g.slice(0,5).map(function(t){return '<span>'+(c.d0!==c.d1?nice(t.due)+": ":"")+(t.done?"Done: ":"")+esc(t.title)+'</span>';}).join("")+(g.length>5?'<span>and '+(g.length-5)+' more</span>':"");
+        var lbl=range+": "+g.map(function(t){return (t.done?"done, ":"")+t.title;}).join("; ");
+        track+='<button type="button" class="lf '+cls+(hi?" hi":"")+'" style="left:'+x.toFixed(2)+'%;--j:'+j+'" aria-label="'+esc(lbl)+'">'+(g.length>1?'<span class="n">'+g.length+'</span>':"")+'<span class="tip" aria-hidden="true"><b>'+(cls==="over"?"Overdue, ":"")+range+'</b>'+names+'</span></button>';
       });
     }
     return '<div class="glane" data-pid="'+p.id+'" style="--i:'+i+'"><button type="button" class="glab'+(filterPid===p.id?" sel":"")+'" data-act="lane" title="Go to '+esc(p.name)+'"><b><i class="dot '+p.rag+'"></i><em>'+esc(p.name)+'</em></b><small>'+esc(p.stage)+', '+pct+'% done</small></button><div class="gtrack">'+lines+track+'</div></div>';
@@ -889,7 +950,8 @@ function countUp(root){
   });
 }
 function goToCard(pid){
-  if(filterPid&&filterPid!==pid){filterPid="";saveFilter();render();}
+  if(filterPid&&filterPid!==pid){filterPid="";saveFilter();}
+  cardOpen[pid]=true; saveOpen(); render();
   var c=view.querySelector('.card[data-pid="'+pid+'"]'); if(!c)return;
   c.scrollIntoView({behavior:calm()?"auto":"smooth",block:"start"});
   c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
@@ -897,6 +959,25 @@ function goToCard(pid){
 
 /* ---------- events ---------- */
 var view=document.getElementById("view");
+/* timeline tooltip: one floating box on the page, so no panel edge can cut it off */
+var gtip=document.createElement("div"), tipFor=null, tipAt=0; gtip.id="gtip"; gtip.setAttribute("role","tooltip"); document.body.appendChild(gtip);
+function showTip(btn){
+  var src=btn.querySelector(".tip"); if(!src)return;
+  gtip.innerHTML=src.innerHTML; gtip.className="show"; tipFor=btn; tipAt=Date.now();
+  var r=btn.getBoundingClientRect(), w=gtip.offsetWidth, h=gtip.offsetHeight, vw=document.documentElement.clientWidth;
+  var x=Math.max(8,Math.min(vw-w-8,r.left+r.width/2-w/2)), y=r.top-h-10; if(y<8)y=r.bottom+10;
+  gtip.style.left=x+"px"; gtip.style.top=y+"px";
+}
+function hideTip(){if(tipFor){gtip.className="";tipFor=null;}}
+var lastTouch=0; document.addEventListener("touchstart",function(){lastTouch=Date.now();},{passive:true,capture:true});
+function leafOf(t){return t&&t.closest?t.closest(".gtrack .lf"):null;}
+view.addEventListener("mouseover",function(e){var l=leafOf(e.target);if(l&&l!==tipFor)showTip(l);});
+view.addEventListener("mouseout",function(e){if(Date.now()-lastTouch<1000)return;var l=leafOf(e.target);if(l&&!(e.relatedTarget&&l.contains(e.relatedTarget)))hideTip();});
+view.addEventListener("focusin",function(e){var l=leafOf(e.target);if(l)showTip(l);});
+view.addEventListener("focusout",function(e){if(Date.now()-lastTouch<1000)return;if(leafOf(e.target))hideTip();});
+document.addEventListener("click",function(e){var l=leafOf(e.target);if(l){if(tipFor===l&&Date.now()-tipAt>500&&!matchMedia("(hover:hover)").matches)hideTip();else showTip(l);return;}hideTip();});
+document.addEventListener("scroll",hideTip,true); window.addEventListener("resize",hideTip);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")hideTip();});
 document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button[data-tab]");if(!b)return;tab=b.getAttribute("data-tab");editing=null;editingProj=null;render();});
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){
@@ -946,6 +1027,7 @@ view.addEventListener("click",function(e){
     return;
   }
   if(act==="lane"&&pid){goToCard(pid);return;}
+  if(act==="opencard"&&pid){cardOpen[pid]=!cardOpen[pid];saveOpen();render();var oc=view.querySelector('.card[data-pid="'+pid+'"] [data-act=opencard]');if(oc)oc.focus();return;}
   if(act==="remmore"){expanded.__rem=!expanded.__rem;render();return;}
   if(act==="expand"&&pid){expanded[pid]=!expanded[pid];render();var eb=view.querySelector('[data-pid="'+pid+'"] .showmore');if(eb)eb.focus();}
   else if(act==="stat"){openModal(b.getAttribute("data-kind"));}
@@ -1014,6 +1096,30 @@ view.addEventListener("input",function(e){
   var key=e.target.getAttribute("data-note"); if(!key||!db)return;
   saveNote(e.target.closest("[data-pid]").getAttribute("data-pid"),key,e.target.value); refreshPreview();
 });
+
+/* a tap anywhere on a closed project card opens it, like the timeline header */
+view.addEventListener("click",function(e){
+  var c=e.target.closest&&e.target.closest(".card.mini"); if(!c||e.target.closest("button,a,select,input,label"))return;
+  var pid=c.getAttribute("data-pid"); cardOpen[pid]=true; saveOpen(); render();
+  var oc=view.querySelector('.card[data-pid="'+pid+'"] .ctoggle'); if(oc)oc.focus();
+});
+/* remember whether the timeline is open */
+view.addEventListener("toggle",function(e){if(e.target.getAttribute&&e.target.getAttribute("data-fold")==="gantt"){try{localStorage.setItem("pd.gantt",e.target.open?"1":"0");}catch(x){}}},true);
+/* the timeline follows the calendar: when the date changes (left open overnight, or reopened later) the page redraws */
+var shownDay=today(), centredFor="";
+function dayCheck(){if(today()!==shownDay){shownDay=today();centredFor="";viewWeek=mondayOf(new Date());if(typeof schedule==="function")schedule();}}
+setInterval(dayCheck,60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)dayCheck();});
+window.addEventListener("focus",dayCheck);
+/* on narrow screens, scroll the timeline so today is in view */
+function centreToday(){
+  var sc=view.querySelector(".gscroll"), tl=view.querySelector(".gtoday"); if(!sc||!tl||centredFor===today())return;
+  if(sc.scrollWidth<=sc.clientWidth+2){centredFor=today();return;}
+  var lab=view.querySelector(".glab"), lw=lab?lab.offsetWidth:0;
+  var x=tl.getBoundingClientRect().left-sc.getBoundingClientRect().left+sc.scrollLeft;
+  sc.scrollLeft=Math.max(0,x-lw-40); centredFor=today();
+}
+new MutationObserver(function(){if(tab==="dash")centreToday();}).observe(view,{childList:true});
 
 /* ---------- export ---------- */
 function showExport(){["btnExport","btnCsv"].forEach(function(id){document.getElementById(id).hidden=!downloads;});document.getElementById("btnImport").hidden=!db;}
