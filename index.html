@@ -534,36 +534,29 @@ button.ctoggle[aria-expanded=true] .chev{transform:rotate(45deg) translate(-2px,
 .mvsub{color:var(--muted);font-size:.9em;margin-top:.2em}
 .mvpresent{min-height:2.6em}
 .gx{font-size:clamp(14px,.4vw + 11px,21px)}
-.gxtop{display:flex;flex-wrap:wrap;gap:.6em 1em;justify-content:space-between;align-items:center;margin-bottom:.7em}
-.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:.2em}
-.seg button{border:0;background:none;border-radius:99px;padding:.4em 1.1em;min-height:2.3em;font-weight:600;color:var(--muted)}
-.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.gxtop{display:flex;flex-wrap:wrap;gap:.4em 1.2em;justify-content:flex-end;margin-bottom:.6em}
 .gxkey{display:flex;flex-wrap:wrap;gap:.4em 1.2em;font-size:.84em;color:var(--muted)}
 .gxkey span{display:inline-flex;align-items:center;gap:.4em}
-.gxkey i{display:inline-block;width:.35em;height:1.1em;border-radius:2px;background:var(--leaf)}
-.gxkey i.soon{background:#d9962b}.gxkey i.over{background:var(--bad)}.gxkey i.done{background:var(--line)}
-.gxboard{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;--lab:clamp(8em,21vw,14.5em)}
-.gxgrid{display:grid;grid-template-columns:var(--lab) repeat(var(--n),minmax(9.5em,1fr))}
-.gxc{padding:.5em .55em;border-bottom:1px solid var(--line);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:.4em;min-width:0}
-.gxc.now{background:var(--leaf-soft)}
-.gxc.over{background:rgba(163,45,45,.06)}
-.gxl{position:sticky;left:0;z-index:2;background:var(--surface);border-left:0;border-right:1px solid var(--line);justify-content:center;gap:.2em}
-.gxhd{border-bottom:2px solid var(--line);gap:0;padding-top:.6em;padding-bottom:.6em}
-.gxhd b{font-family:var(--font-head);font-size:1.02em;line-height:1.2}
-.gxhd small{color:var(--muted);font-size:.76em}
-.gxhd.now b{color:var(--leaf)}.gxhd.over b{color:var(--bad)}
-.gxnm{font-family:var(--font-head);display:flex;align-items:flex-start;gap:.45em;line-height:1.2;overflow-wrap:anywhere}
-.gxnm .dot{flex:none;margin-top:.25em}
-.gxl small{color:var(--muted);font-size:.78em}.gxl small .ov{color:var(--bad);font-weight:700}
-.gxpb{height:.4em;border-radius:99px;background:var(--leaf-soft);overflow:hidden;margin-top:.25em}
-.gxpb i{display:block;height:100%;background:var(--leaf)}
-.gxchip{display:flex;flex-direction:column;align-items:flex-start;gap:.05em;width:100%;text-align:left;border:1px solid var(--line);border-left:.32em solid var(--leaf);border-radius:8px;background:var(--surface);padding:.3em .5em;min-height:0;font-size:.9em;color:var(--ink);cursor:pointer}
-.gxchip:hover{border-color:var(--leaf);background:var(--leaf-soft)}
-.gxchip.soon{border-left-color:#d9962b}.gxchip.over{border-left-color:var(--bad)}.gxchip.done{border-left-color:var(--line);color:var(--muted)}
-.gxchip .cd{font-size:.8em;font-weight:700;color:var(--muted)}.gxchip.over .cd{color:var(--bad)}.gxchip.soon .cd{color:var(--warn)}
-.gxchip .ct{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;font-weight:500;overflow-wrap:anywhere}
-.gxmore{align-self:flex-start;border:0;background:none;color:var(--accent);font-weight:600;padding:.1em .2em;min-height:0;font-size:.85em}
-.gxnone{color:var(--muted);opacity:.5}
+.gxkey i{display:inline-block;width:1.6em;height:.55em;border-radius:99px}
+.gxkey i.g{background:var(--bar-Green)}.gxkey i.a{background:var(--bar-Amber)}.gxkey i.r{background:var(--bar-Red)}
+.gxkey i.t{width:2px;height:1em;border-radius:0;background:var(--bad)}
+.gxboard{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;--lab:clamp(8.5em,24vw,15em)}
+.gxr{display:grid;grid-template-columns:var(--lab) 1fr;border-top:1px solid var(--line);width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;border-radius:0;padding:0;color:var(--ink);font:inherit;min-height:0}
+.gxr.hd{border-top:0;border-bottom:1px solid var(--line);cursor:default}
+button.gxr{cursor:pointer}button.gxr:hover{background:var(--leaf-soft)}
+.gxl{padding:.7em .9em;display:flex;flex-direction:column;justify-content:center;gap:.1em;min-width:0}
+.gxnm{font-family:var(--font-head);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.gxl small{color:var(--muted);font-size:.8em}.gxl small b{color:var(--bad)}
+.gxt{position:relative;min-height:3.4em}
+.gxm{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
+.hd .gxt{min-height:3.4em}
+.gxm span{font-style:normal;line-height:1.1;position:absolute;top:.5em;left:.4em;font-size:.8em;font-weight:600;color:var(--muted);white-space:nowrap}
+.gxbar{position:absolute;top:50%;height:1.1em;margin-top:-.55em;border-radius:99px;background:var(--bar-Green);opacity:.9;overflow:hidden}
+.gxbar.Amber{background:var(--bar-Amber)}.gxbar.Red{background:var(--bar-Red)}
+.gxbar i{position:absolute;left:0;top:0;bottom:0;background:rgba(0,0,0,.28)}
+.gxtd{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bad);z-index:1}
+.hd .gxtd span{position:absolute;bottom:.4em;left:50%;transform:translateX(-50%);background:var(--bad);color:#fff;font-size:.72em;font-weight:700;padding:.1em .6em;border-radius:99px}
+.gxnone{position:absolute;left:1em;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85em}
 .gxst{font-weight:700;margin:.3em 0}.gxst.over{color:var(--bad)}.gxst.done{color:var(--muted)}
 .gxnote{white-space:pre-line;color:var(--muted);margin:.5em 0}
 .dlg.wide{width:min(760px,100%);max-height:min(88vh,820px)}
@@ -780,7 +773,7 @@ function setsFor(kind){
   return [];
 }
 function modalHtml(kind){
-  if(String(kind).indexOf("cell:")===0)return gxCellHtml(kind);
+  if(String(kind).indexOf("proj:")===0)return gxProjHtml(kind.slice(5));
   if(String(kind).indexOf("task:")===0)return gxTaskHtml(kind.slice(5));
   var rows="", count=0;
   if(kind==="projects"){
@@ -968,84 +961,45 @@ function goToCard(pid){
   c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
 }
 
-/* ---------- Gantt chart: a board of what is due when, one row per project ---------- */
-var gxMode="w", gxScroll=0, GX_CAP=3;
-try{gxMode=localStorage.getItem("pd.gxm")||"w";}catch(e){}
-if(gxMode!=="w"&&gxMode!=="m")gxMode="w";
-function gxSave(){try{localStorage.setItem("pd.gxm",gxMode);}catch(e){}}
-function gxCols(){
-  var t0=parse(today()), cols=[], i, from, to, last;
-  if(gxMode==="w"){
-    var m0=parse(mondayOf(t0));
-    for(i=0;i<6;i++){from=addDays(m0,i*7);to=addDays(from,7);last=addDays(to,-1);
-      cols.push({from:ymd(from),to:ymd(to),label:i===0?"This week":i===1?"Next week":"Week of "+nice(ymd(from)),sub:nice(ymd(from))+" - "+nice(ymd(last)),now:i===0});}
-  }else{
-    for(i=0;i<6;i++){from=new Date(t0.getFullYear(),t0.getMonth()+i,1);to=new Date(t0.getFullYear(),t0.getMonth()+i+1,1);
-      cols.push({from:ymd(from),to:ymd(to),label:from.toLocaleDateString("en-GB",{month:"long"}),sub:String(from.getFullYear()),now:i===0});}
-  }
-  return cols;
-}
-/* index 0 = overdue before the first column, 1..n = the columns, n+1 = later */
-function gxBucket(pid,cols){
-  var out=[], k, first=cols[0].from, end=cols[cols.length-1].to;
-  for(k=0;k<cols.length+2;k++)out.push([]);
-  S.tasks.forEach(function(t){
-    if(t.projectId!==pid||t.archived||!t.due)return;
-    if(t.due<first){if(!t.done)out[0].push(t);return;}
-    if(t.due>=end){out[cols.length+1].push(t);return;}
-    for(k=0;k<cols.length;k++)if(t.due>=cols[k].from&&t.due<cols[k].to){out[k+1].push(t);return;}
-  });
-  out.forEach(function(a){a.sort(function(x,y){if(!!x.done!==!!y.done)return x.done?1:-1;return x.due<y.due?-1:x.due>y.due?1:(x.title<y.title?-1:1);});});
-  return out;
-}
-function gxChip(t,td,we){
-  var cls=t.done?"done":t.due<td?"over":t.due<=we?"soon":"open";
-  var d=parse(t.due).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
-  return '<button type="button" class="gxchip '+cls+'" data-act="gxtask" data-tid="'+t.id+'"><span class="cd">'+(t.done?"Done, due ":"")+d+(t.high&&!t.done?" ★":"")+'</span><span class="ct">'+esc(t.title)+'</span></button>';
-}
+/* ---------- Gantt chart: one bar per project, first to last due date ---------- */
+var gxScroll=0;
 function viewGantt(){
   var ps=liveProjects();
   if(!ps.length)return '<div class="panel hero"><b>No projects yet</b>Add a project on the Dashboard tab and it appears here.</div>';
-  var cols=gxCols(), td=today(), we=weekEnd(mondayOf(new Date())), n=cols.length+2, lastDay=ymd(addDays(parse(cols[cols.length-1].to),-1));
-  var head='<div class="gxc gxl gxhd"></div><div class="gxc gxhd over"><b>Overdue</b><small>before '+nice(cols[0].from)+'</small></div>'+
-    cols.map(function(c){return '<div class="gxc gxhd'+(c.now?" now":"")+'"><b>'+c.label+'</b><small>'+c.sub+'</small></div>';}).join("")+
-    '<div class="gxc gxhd"><b>Later</b><small>after '+nice(lastDay)+'</small></div>';
-  var rows=ps.map(function(p){
-    var b=gxBucket(p.id,cols), ts=S.tasks.filter(function(t){return t.projectId===p.id&&!t.archived;}), dn=ts.filter(function(t){return t.done;}).length, pct=ts.length?Math.round(dn*100/ts.length):0;
-    var open=ts.length-dn, ov=ts.filter(function(t){return !t.done&&t.due&&t.due<td;}).length;
-    var lab='<div class="gxc gxl"><b class="gxnm"><i class="dot '+p.rag+'"></i><span>'+esc(p.name)+'</span></b><small>'+esc(p.stage)+' &middot; '+open+' open'+(ov?' &middot; <span class="ov">'+ov+' overdue</span>':'')+'</small><div class="gxpb" role="img" aria-label="'+pct+'% done"><i style="width:'+pct+'%"></i></div><small>'+pct+'% done</small></div>';
-    return lab+b.map(function(list,i){
-      var shown=list.slice(0,GX_CAP), more=list.length-shown.length;
-      return '<div class="gxc'+(i===0?" over":"")+(i>0&&i<=cols.length&&cols[i-1].now?" now":"")+'">'+shown.map(function(t){return gxChip(t,td,we);}).join("")+(more?'<button type="button" class="gxmore" data-act="gxcell" data-pid="'+p.id+'" data-i="'+i+'">+ '+more+' more</button>':"")+'</div>';
-    }).join("");
+  var td=today(), t0=parse(td), rows=[], lo=addDays(t0,-14), hi=addDays(t0,60);
+  ps.forEach(function(p){
+    var ts=S.tasks.filter(function(t){return t.projectId===p.id&&!t.archived;}), ds=ts.filter(function(t){return t.due;}).map(function(t){return t.due;}).sort();
+    var dn=ts.filter(function(t){return t.done;}).length, ov=ts.filter(function(t){return !t.done&&t.due&&t.due<td;}).length;
+    rows.push({p:p,ds:ds,pct:ts.length?Math.round(dn*100/ts.length):0,ov:ov});
+    if(ds.length){var a=parse(ds[0]),b=parse(ds[ds.length-1]);if(a<lo)lo=a;if(b>hi)hi=b;}
+  });
+  var start=new Date(lo.getFullYear(),lo.getMonth(),1), end=new Date(hi.getFullYear(),hi.getMonth()+1,1), maxEnd=new Date(start.getFullYear(),start.getMonth()+12,1);
+  if(end>maxEnd)end=maxEnd; var span=(end-start)/864e5;
+  function pos(d){return Math.max(0,Math.min(100,(d-start)/864e5/span*100));}
+  var months="", grid="", m=new Date(start), mm=[];
+  while(m<end){mm.push(new Date(m));m=new Date(m.getFullYear(),m.getMonth()+1,1);}
+  mm.forEach(function(d,i){var x=pos(d).toFixed(2), w=(i+1<mm.length?pos(mm[i+1]):100)-pos(d);
+    grid+='<i class="gxm" style="left:'+x+'%"></i>';
+    if(w>8)months+='<i class="gxm" style="left:'+x+'%"><span>'+d.toLocaleDateString("en-GB",{month:"short"})+(d.getMonth()===0?'<br><small>'+d.getFullYear()+'</small>':"")+'</span></i>';});
+  var tx=pos(t0).toFixed(2), tline='<i class="gxtd" style="left:'+tx+'%"></i>';
+  var body=rows.map(function(r){
+    var p=r.p, bar="";
+    if(!r.ds.length)bar='<span class="gxnone">No dates yet</span>';
+    else{var a=pos(parse(r.ds[0])), b=pos(parse(r.ds[r.ds.length-1])); if(b-a<1.2)b=Math.min(100,a+1.2);
+      bar='<div class="gxbar '+p.rag+'" style="left:'+a.toFixed(2)+'%;width:'+(b-a).toFixed(2)+'%"><i style="width:'+r.pct+'%"></i></div>';}
+    return '<button type="button" class="gxr" data-act="gxproj" data-pid="'+p.id+'" aria-label="'+esc(p.name)+', '+RAG_WORD[p.rag]+', '+r.pct+'% done. Open task list"><div class="gxl"><span class="gxnm">'+esc(p.name)+'</span><small>'+esc(p.stage)+' &middot; '+r.pct+'% done'+(r.ov?' &middot; <b>'+r.ov+' overdue</b>':'')+'</small></div><div class="gxt">'+grid+bar+tline+'</div></button>';
   }).join("");
   var on=document.body.classList.contains("present");
-  var modes=[["w","Weeks"],["m","Months"]].map(function(z){return '<button type="button" data-act="gxmode" data-mode="'+z[0]+'" aria-pressed="'+(gxMode===z[0])+'">'+z[1]+'</button>';}).join("");
-  return '<div class="gx"><div class="mvbar"><div><h2>Project timeline</h2><div class="mvsub">What is due, project by project. Tap a task for details.</div></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+
-    '<div class="gxtop"><div class="seg" role="group" aria-label="Show by">'+modes+'</div><div class="gxkey" aria-hidden="true"><span><i class="over"></i>Overdue</span><span><i class="soon"></i>This week</span><span><i></i>Coming up</span><span><i class="done"></i>Done</span><span>&#9733; High priority</span></div></div>'+
-    '<div class="gxboard gxscroll"><div class="gxgrid" style="--n:'+n+'">'+head+rows+'</div></div></div>';
+  return '<div class="gx"><div class="mvbar"><div><h2>Project timeline</h2><div class="mvsub">First to last due date for each project. Tap a project for its tasks.</div></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+
+    '<div class="gxtop gxkey" aria-hidden="true"><span><i class="g"></i>On track</span><span><i class="a"></i>At risk</span><span><i class="r"></i>Delayed</span><span><i class="t"></i>Today</span><span>Darker part = done</span></div>'+
+    '<div class="gxboard"><div class="gxr hd"><div class="gxl"></div><div class="gxt">'+months+'<i class="gxtd"><span>Today</span></i></div></div>'.replace('<i class="gxtd">','<i class="gxtd" style="left:'+tx+'%">')+body+'</div></div>';
 }
-function gxTaskHtml(id){
-  var t=S.tasks.filter(function(x){return x.id===id;})[0];
-  if(!t)return '<div class="dlg"><header><h2>Task not found</h2><button data-close="1" aria-label="Close">&times;</button></header></div>';
-  var p=projectById(t.projectId)||{name:"",rag:"Green",id:""}, td=today();
-  var st=t.done?"Done "+niceY(t.doneAt||td):!t.due?"No date yet":t.due<td?"Overdue, was due "+niceY(t.due):"Due "+niceY(t.due);
-  return '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgtitle"><header><h2 id="dlgtitle">'+esc(t.title)+'</h2><button data-close="1" aria-label="Close">&times;</button></header><div class="body">'+
-    '<p style="margin:.8em 0 .4em"><span class="tag rag-'+p.rag+'">'+RAG_WORD[p.rag]+'</span> <strong>'+esc(p.name)+'</strong></p>'+
-    '<p class="gxst '+(t.done?"done":t.due&&t.due<td?"over":"")+'">'+st+(t.high&&!t.done?' <span class="tag rag-Red">High priority</span>':'')+'</p>'+
-    (t.note?'<p class="gxnote">'+esc(t.note)+'</p>':'')+
-    (p.id?'<p><button type="button" data-open="'+p.id+'" class="primary">Open this project in the Dashboard</button></p>':'')+'</div></div>';
-}
-function gxCellHtml(kind){
-  var s=String(kind).slice(5), k=s.lastIndexOf(":"), pid=s.slice(0,k), i=+s.slice(k+1), p=projectById(pid), cols=gxCols();
-  if(!p)return '<div class="dlg"><header><h2>Project not found</h2><button data-close="1" aria-label="Close">&times;</button></header></div>';
-  var list=gxBucket(pid,cols)[i]||[], td=today(), we=weekEnd(mondayOf(new Date()));
-  var label=i===0?"Overdue":i===cols.length+1?"Later":cols[i-1].label+" ("+cols[i-1].sub+")";
-  var h=list.map(function(t){
-    var cls=t.done?"done":t.due<td?"over":t.due<=we?"soon":"", line=(t.note||"").split("\n")[0];
-    return '<div class="mvf '+cls+'"><span class="mvfd">'+(t.done?"Done":nice(t.due))+'</span><div><div class="mvft">'+esc(t.title)+(t.high&&!t.done?' <span class="tag rag-Red">High</span>':"")+'</div>'+(line?'<div class="mvfn">'+esc(line)+'</div>':"")+'</div></div>';
-  }).join("");
-  return '<div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="dlgtitle"><header><div><h2 id="dlgtitle">'+esc(p.name)+' <span class="tag rag-'+p.rag+'">'+RAG_WORD[p.rag]+'</span></h2><div class="meta">'+label+'</div></div><button data-close="1" aria-label="Close">&times;</button></header><div class="body">'+(h||'<div class="empty">Nothing here.</div>')+
+function gxProjHtml(pid){
+  var p=projectById(pid); if(!p)return '<div class="dlg"><header><h2>Project not found</h2><button data-close="1" aria-label="Close">&times;</button></header></div>';
+  var td=today(), ts=S.tasks.filter(function(t){return t.projectId===pid&&!t.archived;}), open=ts.filter(function(t){return !t.done;}).sort(sortOpen), dn=ts.length-open.length;
+  var h=open.map(function(t){var cls=!t.due?"":t.due<td?"over":"";
+    return '<div class="mvf '+cls+'"><span class="mvfd">'+(t.due?nice(t.due):"No date")+'</span><div><div class="mvft">'+esc(t.title)+(t.high?' <span class="tag rag-Red">High</span>':"")+'</div></div></div>';}).join("");
+  return '<div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="dlgtitle"><header><div><h2 id="dlgtitle">'+esc(p.name)+' <span class="tag rag-'+p.rag+'">'+RAG_WORD[p.rag]+'</span></h2><div class="meta">'+esc(p.stage)+' &middot; '+open.length+' open, '+dn+' done</div></div><button data-close="1" aria-label="Close">&times;</button></header><div class="body">'+(h||'<div class="empty">No open tasks.</div>')+
     '<p><button type="button" data-open="'+p.id+'" class="primary">Open this project in the Dashboard</button></p></div></div>';
 }
 document.addEventListener("scroll",function(e){if(e.target&&e.target.classList&&e.target.classList.contains("gxscroll"))gxScroll=e.target.scrollLeft;},true);
@@ -1113,8 +1067,7 @@ view.addEventListener("click",function(e){
   if(act==="expand"&&pid){expanded[pid]=!expanded[pid];render();var eb=view.querySelector('[data-pid="'+pid+'"] .showmore');if(eb)eb.focus();}
   else if(act==="stat"){openModal(b.getAttribute("data-kind"));}
 
-  else if(act==="gxmode"){gxMode=b.getAttribute("data-mode")==="m"?"m":"w";gxScroll=0;gxSave();render();}
-  else if(act==="gxcell"&&pid){openModal("cell:"+pid+":"+b.getAttribute("data-i"));}
+  else if(act==="gxproj"&&pid){openModal("proj:"+pid);}
 
 
   else if(act==="gxtask"&&tid){openModal("task:"+tid);}
