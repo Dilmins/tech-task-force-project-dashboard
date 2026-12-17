@@ -73,6 +73,8 @@
       return Promise.resolve(null);
     }
     firebase.initializeApp(cfg.firebase);
+    // Open access: no password. Only works when the Firestore rules allow it too.
+    if (cfg.openAccess === true) return Promise.resolve(firebase.firestore());
     var auth = firebase.auth();
     return new Promise(function (resolve) {
       var open = false;
