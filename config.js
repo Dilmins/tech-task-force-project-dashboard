@@ -9,5 +9,7 @@ window.DASHBOARD_CONFIG = {
   },
   // The one shared sign-in you create under Authentication > Users.
   // Visitors only type its password. Use the same address in firestore.rules.
-  teamEmail: "team@dashboard.example"
+  teamEmail: "team@dashboard.example",
+  // true = no password (the Firestore rules must allow open access). false = ask for the team password.
+  openAccess: true
 };
