@@ -688,6 +688,9 @@ html:root:root:root{--bar-Green:#70AD47;--bar-Amber:#FFC000;--bar-Red:#FF0000;--
 .gdk i.sa{background:#70AD47}.gdk i.sk{background:#FFC000}.gdk i.sx{background:#FF0000}.gdk i.sp{background:#D9D9D9}.gdk i.tb{background:#fff;border:1.5px dashed #70AD47;height:5px}
 .gdk .gdhint{margin-left:auto;font-style:italic}
 #modal.stay .dlg{animation:none}
+.gxmng{margin:0 0 10px;border:1px solid #CFE4CF;border-radius:10px;background:#fff}.gxmng>summary{cursor:pointer;padding:8px 12px;font-weight:600;color:#14501C;list-style:none}.gxmng>summary::-webkit-details-marker{display:none}.gxmng>summary::before{content:"\25B8";display:inline-block;width:1.1em}.gxmng[open]>summary::before{content:"\25BE"}
+.gxmlist{display:flex;flex-wrap:wrap;gap:4px 18px;padding:2px 12px 10px}.gxmlist label{min-height:30px}.gxmlist input{accent-color:#14501C;width:18px;height:18px}
+body.present .gxmng{display:none}
 @media (max-width:520px){.gd{--lw:150px}.gdl{font-size:12px;padding:7px 6px}}
 </style>
 <div class="band">
@@ -1081,9 +1084,15 @@ function goToCard(pid){
 
 /* ---------- Gantt chart: one bar per project, first to last due date ---------- */
 var gxScroll=0;
+var gxMng=false;
+function gxManager(all){
+  var hid=all.filter(function(p){return p.hidden;}).length;
+  return '<details class="gxmng"'+(gxMng?' open':'')+'><summary>Show or hide projects'+(hid?' ('+hid+' hidden)':'')+'</summary><div class="gxmlist">'+all.map(function(p){return '<label class="check" data-pid="'+p.id+'"><input type="checkbox" data-act="gxshow"'+(p.hidden?'':' checked')+'> '+esc(p.name)+'</label>';}).join('')+'</div></details>';
+}
 function viewGantt(){
-  var ps=liveProjects();
-  if(!ps.length)return '<div class="panel hero"><b>No projects yet</b>Add a project on the Dashboard tab and it appears here.</div>';
+  var allp=liveProjects(), ps=allp.filter(function(p){return !p.hidden;}), mng=allp.length?gxManager(allp):'';
+  if(!allp.length)return '<div class="panel hero"><b>No projects yet</b>Add a project on the Dashboard tab and it appears here.</div>';
+  if(!ps.length)return '<div class="gx"><div class="mvbar"><div><h2>Project timeline</h2></div></div>'+mng+'<div class="panel hero"><b>All projects are hidden</b>Tick a project above to show it again.</div></div>';
   var td=today(), t0=parse(td), rows=[], lo=addDays(t0,-14), hi=addDays(t0,60);
   ps.forEach(function(p){
     var ts=S.tasks.filter(function(t){return t.projectId===p.id&&!t.archived;}), ds=ts.filter(function(t){return t.due;}).map(function(t){return t.due;}).sort();
@@ -1108,7 +1117,7 @@ function viewGantt(){
     return '<button type="button" class="gxr" data-act="gxproj" data-pid="'+p.id+'" aria-label="'+esc(p.name)+', '+RAG_WORD[p.rag]+', '+r.pct+'% done. Open timeline"><div class="gxl"><span class="gxnm">'+esc(p.name)+'</span><small>'+esc(p.stage)+' &middot; '+r.pct+'% done'+(r.ov?' &middot; <b>'+r.ov+' overdue</b>':'')+'</small></div><div class="gxt">'+grid+bar+tline+'</div></button>';
   }).join("");
   var on=document.body.classList.contains("present");
-  return '<div class="gx"><div class="mvbar"><div><h2>Project timeline</h2></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+
+  return '<div class="gx"><div class="mvbar"><div><h2>Project timeline</h2></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+mng+
     '<div class="gxtop gxkey" aria-hidden="true"><span><i class="g"></i>On track</span><span><i class="a"></i>At risk</span><span><i class="r"></i>Delayed</span><span><i class="t"></i>Today</span><span>Darker part = done</span></div>'+
     '<div class="gxboard"><div class="gxr hd"><div class="gxl"></div><div class="gxt">'+months+'<i class="gxtd"><span>Today</span></i></div></div>'.replace('<i class="gxtd">','<i class="gxtd" style="left:'+tx+'%">')+body+'</div></div>';
 }
@@ -1323,6 +1332,7 @@ view.addEventListener("click",function(e){
     var fb=function(){var ok=false;try{ok=document.execCommand("copy");}catch(x){}toast(ok?"Copied. Paste it into your email.":"Press Ctrl+C to copy.");};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast("Copied. Paste it into your email.");},fb);else fb();}
 });
+view.addEventListener("toggle",function(e){if(e.target.classList&&e.target.classList.contains("gxmng"))gxMng=e.target.open;},true);
 view.addEventListener("change",function(e){
   var el=e.target, act=el.getAttribute("data-act"), card=el.closest("[data-pid]"), li=el.closest("[data-tid]");
   if(el.id==="flt"){filterPid=el.value;saveFilter();render();return;}
@@ -1330,6 +1340,7 @@ view.addEventListener("change",function(e){
   if(el.id==="arc"){showArchived=el.checked;render();return;}
   if(el.id==="incnotes"){incNotes=el.checked;try{localStorage.setItem("pd.incnotes",incNotes?"1":"0");}catch(x){}refreshPreview();return;}
   if(!db)return;
+  if(act==="gxshow"&&card){guard(db.doc("projects/"+card.getAttribute("data-pid")).update({hidden:!el.checked}));return;}
   if(act==="complete"&&li){var cid=li.getAttribute("data-tid");li.classList.add("leaving");setTimeout(function(){completeTask(cid);},260);}
   else if(act==="snooze"&&li){
     if(!el.value)return;
@@ -1395,7 +1406,7 @@ function sanitizeBackup(raw){
   var out={projects:{},tasks:{},notes:{},skipped:0};
   raw.projects.forEach(function(p){
     if(!p||!ID_RE.test(p.id||"")||!s_(p.name,200).trim()){out.skipped++;return;}
-    out.projects[p.id]={name:s_(p.name,200).trim(),stage:STAGES.indexOf(p.stage)>-1?p.stage:"Pilot",rag:RAGS.indexOf(p.rag)>-1?p.rag:"Green",archived:!!p.archived,createdAt:typeof p.createdAt==="number"?p.createdAt:0};
+    out.projects[p.id]={name:s_(p.name,200).trim(),stage:STAGES.indexOf(p.stage)>-1?p.stage:"Pilot",rag:RAGS.indexOf(p.rag)>-1?p.rag:"Green",archived:!!p.archived,hidden:!!p.hidden,createdAt:typeof p.createdAt==="number"?p.createdAt:0};
   });
   raw.tasks.forEach(function(t){
     if(!t||!ID_RE.test(t.id||"")||!s_(t.title,500).trim()||!ID_RE.test(t.projectId||"")){out.skipped++;return;}
