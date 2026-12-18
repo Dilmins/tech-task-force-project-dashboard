@@ -895,7 +895,7 @@ function modalHtml(kind){
     rows=ts.map(function(t){var p=projectById(t.projectId);return '<button class="dlgrow" data-open="'+t.projectId+'"><span><strong>'+esc(t.title)+'</strong>'+prioTag(t)+'<br><span class="meta">'+esc(p?p.name:"")+'</span></span>'+(t.due?dueLabel(t.due):'<span class="due">No date</span>')+'</button>';}).join("");
   }
   return '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgtitle"><header><h2 id="dlgtitle">'+POPUP_TITLES[kind]+' ('+count+')</h2><button data-close="1" aria-label="Close">&times;</button></header><div class="body">'+
-    (rows?'<p class="meta" style="margin:8px 0 0">Click an item to open its project.</p>'+rows:'<div class="empty">Nothing here.</div>')+'</div></div>';
+    (rows?''+rows:'<div class="empty">Nothing here.</div>')+'</div></div>';
 }
 function openModal(kind){
   popup=kind; lastFocus=document.activeElement;
@@ -1108,7 +1108,7 @@ function viewGantt(){
     return '<button type="button" class="gxr" data-act="gxproj" data-pid="'+p.id+'" aria-label="'+esc(p.name)+', '+RAG_WORD[p.rag]+', '+r.pct+'% done. Open timeline"><div class="gxl"><span class="gxnm">'+esc(p.name)+'</span><small>'+esc(p.stage)+' &middot; '+r.pct+'% done'+(r.ov?' &middot; <b>'+r.ov+' overdue</b>':'')+'</small></div><div class="gxt">'+grid+bar+tline+'</div></button>';
   }).join("");
   var on=document.body.classList.contains("present");
-  return '<div class="gx"><div class="mvbar"><div><h2>Project timeline</h2><div class="mvsub">First to last due date for each project. Tap a project to see its timeline in detail.</div></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+
+  return '<div class="gx"><div class="mvbar"><div><h2>Project timeline</h2></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+
     '<div class="gxtop gxkey" aria-hidden="true"><span><i class="g"></i>On track</span><span><i class="a"></i>At risk</span><span><i class="r"></i>Delayed</span><span><i class="t"></i>Today</span><span>Darker part = done</span></div>'+
     '<div class="gxboard"><div class="gxr hd"><div class="gxl"></div><div class="gxt">'+months+'<i class="gxtd"><span>Today</span></i></div></div>'.replace('<i class="gxtd">','<i class="gxtd" style="left:'+tx+'%">')+body+'</div></div>';
 }
@@ -1174,7 +1174,7 @@ function gxProjHtml(pid){
       });
     });
     chart='<div class="gdscroll"><div class="gd'+(gxWide?" wide":"")+'"><div class="gdh"><span class="gdl"></span><span class="gdt">'+hd+'</span></div><div class="gdov">'+ov+'</div>'+(body||'<div class="empty" style="padding:14px">Nothing matches this filter.</div>')+'</div></div>'+
-      '<div class="gdk"><span><i class="sa"></i>On track or done</span><span><i class="sk"></i>At risk</span><span><i class="sx"></i>Delayed or overdue</span><span><i class="sp"></i>Not started</span><span><i class="tb"></i>Date to be confirmed</span><span class="gdhint">Tap a task to edit its dates or note.</span></div>';
+      '<div class="gdk"><span><i class="sa"></i>On track or done</span><span><i class="sk"></i>At risk</span><span><i class="sx"></i>Delayed or overdue</span><span><i class="sp"></i>Not started</span><span><i class="tb"></i>Date to be confirmed</span></div>';
   }
   var und=undated.length?'<p class="meta">No date yet: '+undated.map(function(t){return esc(t.title);}).join("; ")+'</p>':"";
   return '<div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="dlgtitle"><header><div><h2 id="dlgtitle">'+esc(p.name)+' <span class="tag rag-'+p.rag+'">'+RAG_WORD[p.rag]+'</span></h2><div class="meta">'+esc(p.stage)+' &middot; '+open.length+' open, '+dn+' done</div></div><button data-close="1" aria-label="Close">&times;</button></header><div class="body">'+(all.length?ctl+chart:'<div class="empty">No dated tasks yet.</div>')+und+
