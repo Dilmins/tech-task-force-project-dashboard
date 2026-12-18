@@ -1022,16 +1022,12 @@ function buildUpdate(){
   function list(a,fn,n){return a.slice(0,n).map(fn).join("; ");}
   function one(s){return (s||"").trim().split(/\n+/).map(function(x){return x.replace(/^[-\u2022]\s*/,"");}).join("; ");}
   var L=["*Tech Task Force - weekly update"+(sp?": "+sp.name:"")+"*",nice(ws)+" to "+niceY(we),""];
-  if(!sp){
-    var c={Green:0,Amber:0,Red:0}; ps.forEach(function(p){c[p.rag]=(c[p.rag]||0)+1;});
-    var parts=[]; if(c.Green)parts.push(c.Green+" on track"); if(c.Amber)parts.push(c.Amber+" at risk"); if(c.Red)parts.push(c.Red+" delayed");
-    L.push(ps.length+" projects: "+parts.join(", "),"");
-  }
   ps.forEach(function(p){
     var done=S.tasks.filter(function(t){return t.projectId===p.id&&t.done&&t.doneAt>=ws&&t.doneAt<=we;});
     var o=tasksOf(p.id,false).filter(function(t){return !t.archived;}).sort(sortOpen), n=S.notes[p.id+"_"+ws]||{};
     L.push((dots[p.rag]||"")+" *"+p.name+"* - "+RAG_WORD[p.rag]);
-    if(done.length)L.push("Done: "+list(done,function(t){return sh(t.title);},3));
+    done.sort(function(a,b){return a.doneAt<b.doneAt?-1:a.doneAt>b.doneAt?1:0;});
+    if(done.length)L.push("Done this week: "+list(done,function(t){return sh(t.title)+" ("+parse(t.doneAt).toLocaleDateString("en-GB",{weekday:"short"})+")";},done.length));
     if(o.length)L.push("Next: "+list(o,function(t){return sh(t.title)+(t.due?" ("+nice(t.due)+")":"");},2));
     if(one(n.blockers))L.push("Needs support: "+one(n.blockers));
     if(one(n.comments))L.push("Note: "+one(n.comments));
