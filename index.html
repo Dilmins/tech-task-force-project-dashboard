@@ -690,7 +690,7 @@ html:root:root:root{--bar-Green:#70AD47;--bar-Amber:#FFC000;--bar-Red:#FF0000;--
 #modal.stay .dlg{animation:none}
 .gxmng{margin:0 0 10px;border:1px solid #CFE4CF;border-radius:10px;background:#fff}.gxmng>summary{cursor:pointer;padding:8px 12px;font-weight:600;color:#14501C;list-style:none}.gxmng>summary::-webkit-details-marker{display:none}.gxmng>summary::before{content:"\25B8";display:inline-block;width:1.1em}.gxmng[open]>summary::before{content:"\25BE"}
 .gxmlist{display:flex;flex-wrap:wrap;gap:4px 18px;padding:2px 12px 10px}.gxmlist label{min-height:30px}.gxmlist input{accent-color:#14501C;width:18px;height:18px}
-body.present .gxmng{display:none}
+body.present .gxmng{display:none}.panel .gxmng{border:0;margin:0}
 @media (max-width:520px){.gd{--lw:150px}.gdl{font-size:12px;padding:7px 6px}}
 </style>
 <div class="band">
@@ -734,7 +734,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function today(){return ymd(new Date());}
 function weekEnd(ws){return ymd(addDays(parse(ws),6));}
 function projectById(id){return S.projects.filter(function(p){return p.id===id;})[0];}
-function liveProjects(){return S.projects.filter(function(p){return !p.archived;}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});}
+function allLive(){return S.projects.filter(function(p){return !p.archived;}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});}
+function liveProjects(){return S.projects.filter(function(p){return !p.archived&&!p.hidden;}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});}
 function tasksOf(pid,done){return S.tasks.filter(function(t){return t.projectId===pid&&!!t.done===done;});}
 function sortOpen(a,b){if(a.due&&b.due)return a.due<b.due?-1:a.due>b.due?1:0;if(a.due)return -1;if(b.due)return 1;return 0;}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("show");},2400);}
@@ -784,9 +785,9 @@ function sortSel(){
 function qOf(){return query.trim().toLowerCase();}
 function nameHit(p){var q=qOf();return !q||(p.name||"").toLowerCase().indexOf(q)>-1;}
 function taskHit(t){var q=qOf();return !q||(t.title||"").toLowerCase().indexOf(q)>-1||noteOf(t).toLowerCase().indexOf(q)>-1;}
-function showTask(t){if(!qOf())return true;var p=projectById(t.projectId);return taskHit(t)||(!!p&&nameHit(p));}
+function showTask(t){var p=projectById(t.projectId);if(p&&p.hidden)return false;if(!qOf())return true;return taskHit(t)||(!!p&&nameHit(p));}
 function filterBar(minimal){
-  var ps=S.projects.slice().sort(function(a,b){return a.name<b.name?-1:a.name>b.name?1:0;});
+  var ps=S.projects.filter(function(p){return !p.hidden;}).sort(function(a,b){return a.name<b.name?-1:a.name>b.name?1:0;});
   var sel=ps.length<2?"":'<label class="meta" for="flt">Show project</label><select id="flt"><option value="">All projects</option>'+
     ps.map(function(p){return '<option value="'+p.id+'"'+(p.id===filterPid?" selected":"")+'>'+esc(p.name)+(p.archived?" (finished)":"")+"</option>";}).join("")+"</select>";
   var search=(!minimal&&(S.tasks.length||query))?'<input type="text" id="q" placeholder="Search tasks" value="'+esc(query)+'" aria-label="Search tasks by keyword">':"";
@@ -841,14 +842,14 @@ function saveTaskNote(id,value){
     db.doc("tasks/"+id).update({note:value}).then(function(){if(pendingNotes[id]===value)delete pendingNotes[id];},function(){delete pendingNotes[id];toast("Couldn't save your note.");});
   },700);
 }
-function dueReminders(){var td=today();return S.tasks.filter(function(x){var p=projectById(x.projectId);if(x.done||!p||p.archived)return false;var r=reminderPoint(x).date;return !!r&&!(x.ackOn&&x.ackOn>=r)&&(!x.snoozeUntil||x.snoozeUntil<=td);}).sort(cmpTasks);}
+function dueReminders(){var td=today();return S.tasks.filter(function(x){var p=projectById(x.projectId);if(x.done||!p||p.archived||p.hidden)return false;var r=reminderPoint(x).date;return !!r&&!(x.ackOn&&x.ackOn>=r)&&(!x.snoozeUntil||x.snoozeUntil<=td);}).sort(cmpTasks);}
 
 /* ---------- views ---------- */
 function render(){
   pending=false;
   if(ready()&&!filterInit){filterInit=true;initFilter();}
   if(pendingPid&&projectById(pendingPid))pendingPid="";
-  if(filterPid&&ready()&&filterPid!==pendingPid&&!projectById(filterPid))filterPid=firstLive();
+  if(filterPid&&ready()&&filterPid!==pendingPid&&(!projectById(filterPid)||projectById(filterPid).hidden))filterPid=firstLive();
   var f=document.activeElement, fid=f&&f.id, ss=f&&f.selectionStart, se=f&&f.selectionEnd;
   document.getElementById("today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   ["gx","dash","week","done"].forEach(function(t){document.getElementById("tab-"+t).setAttribute("aria-selected",t===tab);});
@@ -879,7 +880,7 @@ var popup="", lastFocus=null;
 var POPUP_TITLES={projects:"Ongoing projects",pending:"Pending tasks",week:"Due this week",over:"Overdue",high:"High priority"};
 function setsFor(kind){
   var t=today(), we=weekEnd(mondayOf(new Date()));
-  var open=S.tasks.filter(function(x){var p=projectById(x.projectId);return !x.done&&p&&!p.archived&&(!filterPid||x.projectId===filterPid)&&showTask(x);});
+  var open=S.tasks.filter(function(x){var p=projectById(x.projectId);return !x.done&&p&&!p.archived&&!p.hidden&&(!filterPid||x.projectId===filterPid)&&showTask(x);});
   if(kind==="pending")return open;
   if(kind==="week")return open.filter(function(x){return x.due&&x.due>=t&&x.due<=we;});
   if(kind==="over")return open.filter(function(x){return x.due&&x.due<t;});
@@ -923,7 +924,7 @@ function dueGroup(d){
 }
 function viewDash(){
   var ps=liveProjects().filter(function(p){return (!filterPid||p.id===filterPid)&&(nameHit(p)||tasksOf(p.id,false).some(taskHit));}), t=today(), we=weekEnd(mondayOf(new Date()));
-  var open=S.tasks.filter(function(x){var p=projectById(x.projectId);return !x.done&&p&&!p.archived&&(!filterPid||x.projectId===filterPid)&&showTask(x);});
+  var open=S.tasks.filter(function(x){var p=projectById(x.projectId);return !x.done&&p&&!p.archived&&!p.hidden&&(!filterPid||x.projectId===filterPid)&&showTask(x);});
   var dw=open.filter(function(x){return x.due&&x.due>=t&&x.due<=we;}).length, ov=open.filter(function(x){return x.due&&x.due<t;}).length, hp=open.filter(function(x){return x.high;}).length;
   var h='<div class="stats"><button class="stat" data-act="stat" data-kind="projects"><b>'+liveProjects().length+'</b><span>Ongoing projects</span></button><button class="stat" data-act="stat" data-kind="pending"><b>'+open.length+'</b><span>Pending tasks</span></button>'+
     '<button class="stat'+(dw?" warn":"")+'" data-act="stat" data-kind="week"><b>'+dw+'</b><span>Due this week</span></button><button class="stat'+(ov?" bad":"")+'" data-act="stat" data-kind="over"><b>'+ov+'</b><span>Overdue</span></button><button class="stat'+(hp?" warn":"")+'" data-act="stat" data-kind="high"><b>'+hp+'</b><span>High priority</span></button></div>';
@@ -939,7 +940,8 @@ function viewDash(){
   if(!ps.length)h+=qOf()?'<div class="panel hero"><b>No tasks match your search</b>Try a different keyword, or clear the search.</div>':filterPid?'<div class="panel hero"><b>No ongoing project matches</b>The selected project is finished. Choose All projects to see the rest.</div>':'<div class="panel hero"><b>No ongoing projects yet</b>Add a project under New project below. Then add its tasks, tick them off as you finish, and use the Weekly Update tab for your supervisors.</div>';
   else h+='<div class="grid'+(ps.length===1?" single":"")+'">'+ps.map(function(p,i){return projectCard(p,ps.length>1,i);}).join("")+"</div>";
   h+='<div class="panel newproj">'+newProject+'</div>';
-  var fin=S.projects.filter(function(p){return p.archived&&nameHit(p);});
+  if(allLive().length)h+='<div class="panel">'+gxManager(allLive())+'</div>';
+  var fin=S.projects.filter(function(p){return p.archived&&!p.hidden&&nameHit(p);});
   if(fin.length)h+='<div class="panel" style="margin-top:16px"><div class="fin" style="border:0;padding-top:0"><strong>Finished projects</strong><button class="link" data-act="delfinished" data-confirm="Delete '+fin.length+'?" title="Delete these projects and all their tasks">'+(qOf()?"Delete the "+fin.length+" shown":"Delete all finished ("+fin.length+")")+'</button></div>'+fin.map(function(p){return '<div class="fin" data-pid="'+p.id+'"><span>'+esc(p.name)+' <span class="meta">'+esc(p.stage)+'</span></span><span class="row" style="gap:2px"><button class="link" data-act="unarchive">Reopen</button><button class="link" data-act="delproject" data-confirm="Delete all?" title="Delete this project and all its tasks">Delete</button></span></div>';}).join("")+"</div>";
   return h;
 }
@@ -986,7 +988,7 @@ function viewWeekTab(){
   return h;
 }
 function viewDone(){
-  var ps=S.projects;
+  var ps=S.projects.filter(function(p){return !p.hidden;});
   var h='<div class="panel"><details '+foldAttr("donetask")+'><summary>+ Record a finished task</summary><form class="row" data-form="donetask"><select name="pid" id="dt-project" required aria-label="Project">'+(ps.length?ps.map(function(p){return '<option value="'+p.id+'"'+(p.id===filterPid?" selected":"")+'>'+esc(p.name)+"</option>";}).join(""):'<option value="">Add a project first</option>')+"</select>"+
     '<input type="text" id="dt-title" name="title" placeholder="What was completed" required aria-label="Completed task"><input type="date" id="dt-date" name="date" value="'+today()+'" required aria-label="Date completed"><button class="primary" type="submit">Add</button></form></details></div>';
   h+=filterBar();
@@ -1090,9 +1092,9 @@ function gxManager(all){
   return '<details class="gxmng"'+(gxMng?' open':'')+'><summary>Show or hide projects'+(hid?' ('+hid+' hidden)':'')+'</summary><div class="gxmlist">'+all.map(function(p){return '<label class="check" data-pid="'+p.id+'"><input type="checkbox" data-act="gxshow"'+(p.hidden?'':' checked')+'> '+esc(p.name)+'</label>';}).join('')+'</div></details>';
 }
 function viewGantt(){
-  var allp=liveProjects(), ps=allp.filter(function(p){return !p.hidden;}), mng=allp.length?gxManager(allp):'';
+  var allp=allLive(), ps=liveProjects();
   if(!allp.length)return '<div class="panel hero"><b>No projects yet</b>Add a project on the Dashboard tab and it appears here.</div>';
-  if(!ps.length)return '<div class="gx"><div class="mvbar"><div><h2>Project timeline</h2></div></div>'+mng+'<div class="panel hero"><b>All projects are hidden</b>Tick a project above to show it again.</div></div>';
+  if(!ps.length)return '<div class="panel hero"><b>All projects are hidden</b>Tick them again on the Dashboard tab.</div>';
   var td=today(), t0=parse(td), rows=[], lo=addDays(t0,-14), hi=addDays(t0,60);
   ps.forEach(function(p){
     var ts=S.tasks.filter(function(t){return t.projectId===p.id&&!t.archived;}), ds=ts.filter(function(t){return t.due;}).map(function(t){return t.due;}).sort();
@@ -1117,7 +1119,7 @@ function viewGantt(){
     return '<button type="button" class="gxr" data-act="gxproj" data-pid="'+p.id+'" aria-label="'+esc(p.name)+', '+RAG_WORD[p.rag]+', '+r.pct+'% done. Open timeline"><div class="gxl"><span class="gxnm">'+esc(p.name)+'</span><small>'+esc(p.stage)+' &middot; '+r.pct+'% done'+(r.ov?' &middot; <b>'+r.ov+' overdue</b>':'')+'</small></div><div class="gxt">'+grid+bar+tline+'</div></button>';
   }).join("");
   var on=document.body.classList.contains("present");
-  return '<div class="gx"><div class="mvbar"><div><h2>Project timeline</h2></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+mng+
+  return '<div class="gx"><div class="mvbar"><div><h2>Project timeline</h2></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+
     '<div class="gxtop gxkey" aria-hidden="true"><span><i class="g"></i>On track</span><span><i class="a"></i>At risk</span><span><i class="r"></i>Delayed</span><span><i class="t"></i>Today</span><span>Darker part = done</span></div>'+
     '<div class="gxboard"><div class="gxr hd"><div class="gxl"></div><div class="gxt">'+months+'<i class="gxtd"><span>Today</span></i></div></div>'.replace('<i class="gxtd">','<i class="gxtd" style="left:'+tx+'%">')+body+'</div></div>';
 }
