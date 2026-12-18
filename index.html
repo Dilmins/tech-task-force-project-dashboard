@@ -559,7 +559,9 @@ button.gxr{cursor:pointer}button.gxr:hover{background:var(--leaf-soft)}
 .gxnone{position:absolute;left:1em;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85em}
 .gxst{font-weight:700;margin:.3em 0}.gxst.over{color:var(--bad)}.gxst.done{color:var(--muted)}
 .gxnote{white-space:pre-line;color:var(--muted);margin:.5em 0}
-.dlg.wide{width:min(760px,100%);max-height:min(88vh,820px)}
+.dlg.wide{width:min(980px,100%);max-height:min(90vh,900px)}
+.gxdw{background:#14385A;border-radius:12px;padding:8px 4px 4px;overflow-x:auto;margin-bottom:.8em}.gxdw text{font-family:inherit}
+.gxdk{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#9FC3E6;padding:4px 10px 8px}.gxdk i{display:inline-block;width:14px;height:8px;border-radius:4px;margin-right:5px}.gxdk i.dash{background:none;border:1.5px dashed #F4B942;height:5px}
 .mvf{display:grid;grid-template-columns:6.2em 1fr;gap:.6em;padding:.5em 0;border-bottom:1px solid var(--line)}
 .mvfd{font-weight:700;font-size:.85em;color:var(--muted)}.mvf.over .mvfd{color:var(--bad)}.mvf.soon .mvfd{color:var(--warn)}
 .mvft{font-weight:500}.mvf.done .mvft{color:var(--muted)}.mvfn{font-size:.85em;color:var(--muted);margin-top:.1em}
@@ -987,19 +989,62 @@ function viewGantt(){
     if(!r.ds.length)bar='<span class="gxnone">No dates yet</span>';
     else{var a=pos(parse(r.ds[0])), b=pos(parse(r.ds[r.ds.length-1])); if(b-a<1.2)b=Math.min(100,a+1.2);
       bar='<div class="gxbar '+p.rag+'" style="left:'+a.toFixed(2)+'%;width:'+(b-a).toFixed(2)+'%"><i style="width:'+r.pct+'%"></i></div>';}
-    return '<button type="button" class="gxr" data-act="gxproj" data-pid="'+p.id+'" aria-label="'+esc(p.name)+', '+RAG_WORD[p.rag]+', '+r.pct+'% done. Open task list"><div class="gxl"><span class="gxnm">'+esc(p.name)+'</span><small>'+esc(p.stage)+' &middot; '+r.pct+'% done'+(r.ov?' &middot; <b>'+r.ov+' overdue</b>':'')+'</small></div><div class="gxt">'+grid+bar+tline+'</div></button>';
+    return '<button type="button" class="gxr" data-act="gxproj" data-pid="'+p.id+'" aria-label="'+esc(p.name)+', '+RAG_WORD[p.rag]+', '+r.pct+'% done. Open timeline"><div class="gxl"><span class="gxnm">'+esc(p.name)+'</span><small>'+esc(p.stage)+' &middot; '+r.pct+'% done'+(r.ov?' &middot; <b>'+r.ov+' overdue</b>':'')+'</small></div><div class="gxt">'+grid+bar+tline+'</div></button>';
   }).join("");
   var on=document.body.classList.contains("present");
-  return '<div class="gx"><div class="mvbar"><div><h2>Project timeline</h2><div class="mvsub">First to last due date for each project. Tap a project for its tasks.</div></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+
+  return '<div class="gx"><div class="mvbar"><div><h2>Project timeline</h2><div class="mvsub">First to last due date for each project. Tap a project to see its timeline in detail.</div></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+
     '<div class="gxtop gxkey" aria-hidden="true"><span><i class="g"></i>On track</span><span><i class="a"></i>At risk</span><span><i class="r"></i>Delayed</span><span><i class="t"></i>Today</span><span>Darker part = done</span></div>'+
     '<div class="gxboard"><div class="gxr hd"><div class="gxl"></div><div class="gxt">'+months+'<i class="gxtd"><span>Today</span></i></div></div>'.replace('<i class="gxtd">','<i class="gxtd" style="left:'+tx+'%">')+body+'</div></div>';
 }
 function gxProjHtml(pid){
   var p=projectById(pid); if(!p)return '<div class="dlg"><header><h2>Project not found</h2><button data-close="1" aria-label="Close">&times;</button></header></div>';
-  var td=today(), ts=S.tasks.filter(function(t){return t.projectId===pid&&!t.archived;}), open=ts.filter(function(t){return !t.done;}).sort(sortOpen), dn=ts.length-open.length;
-  var h=open.map(function(t){var cls=!t.due?"":t.due<td?"over":"";
-    return '<div class="mvf '+cls+'"><span class="mvfd">'+(t.due?nice(t.due):"No date")+'</span><div><div class="mvft">'+esc(t.title)+(t.high?' <span class="tag rag-Red">High</span>':"")+'</div></div></div>';}).join("");
-  return '<div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="dlgtitle"><header><div><h2 id="dlgtitle">'+esc(p.name)+' <span class="tag rag-'+p.rag+'">'+RAG_WORD[p.rag]+'</span></h2><div class="meta">'+esc(p.stage)+' &middot; '+open.length+' open, '+dn+' done</div></div><button data-close="1" aria-label="Close">&times;</button></header><div class="body">'+(h||'<div class="empty">No open tasks.</div>')+
+  var td=today(), ts=S.tasks.filter(function(t){return t.projectId===pid&&!t.archived;}), open=ts.filter(function(t){return !t.done;}), dn=ts.length-open.length;
+  var items=[], undated=[];
+  ts.forEach(function(t){
+    var s=t.start||t.due||"", e=t.due||""; if(!s){undated.push(t);return;}
+    if(!e)e=ymd(addDays(parse(s),10)); if(e<s)e=s;
+    var nl=(noteOf(t)||"").split(/\r?\n/)[0], risk=/^(At risk|Delayed)/i.test(nl), own=[];
+    if(nl.indexOf(" · ")>-1)own=nl.split(" · ").slice(1).join(", ").split(/\s*,\s*/).filter(Boolean);
+    var st=t.done?"d":(risk||(t.due&&t.due<td))?"r":(!t.due?"t":(s<=td?"a":"p"));
+    items.push({t:t,s:s,e:e,st:st,tbc:!t.due,own:own,g:t.grp||"Other tasks"});
+  });
+  var chart="";
+  if(items.length){
+    var mn="9999",mx="0000"; items.forEach(function(i){if(i.s<mn)mn=i.s;if(i.e>mx)mx=i.e;});
+    var a=parse(mn), b=parse(mx), y0=a.getFullYear(), m0=a.getMonth(), T0=Date.UTC(y0,m0,1)/864e5, T1=Date.UTC(b.getFullYear(),b.getMonth()+1,1)/864e5;
+    var X0=200,X1=676,HDR=52,W=680;
+    var f=function(s){var q=s.split("-");return X0+(Date.UTC(+q[0],+q[1]-1,+q[2])/864e5-T0)/(T1-T0)*(X1-X0);};
+    var groups={}, order=[]; items.forEach(function(i){if(!groups[i.g]){groups[i.g]=[];order.push(i.g);}groups[i.g].push(i);});
+    order.sort(function(x,y){var ax=groups[x].reduce(function(m,i){return i.s<m?i.s:m;},"9999"),ay=groups[y].reduce(function(m,i){return i.s<m?i.s:m;},"9999");return ax<ay?-1:ax>ay?1:0;});
+    var rowsN=items.length, H=HDR+order.length*36+rowsN*22+24, o="", mons=[];
+    for(var yy=y0,mm=m0;Date.UTC(yy,mm,1)/864e5<T1;){mons.push([yy,mm]);mm++;if(mm>11){mm=0;yy++;}}
+    var wk=mons.length<=6, MF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+    mons.forEach(function(m,ix){var xa=X0+(Date.UTC(m[0],m[1],1)/864e5-T0)/(T1-T0)*(X1-X0), xb=X0+(Date.UTC(m[0],m[1]+1,1)/864e5-T0)/(T1-T0)*(X1-X0);
+      o+='<line x1="'+xa+'" x2="'+xa+'" y1="0" y2="'+H+'" stroke="#2A5A8C"/><text x="'+(xa+xb)/2+'" y="20" text-anchor="middle" fill="#E8F0F8" font-size="'+(wk?13:11)+'">'+(wk?MF[m[1]]:MF[m[1]].slice(0,3)+((m[1]===0||ix===0)?" "+String(m[0]).slice(2):""))+'</text>';
+      if(wk)for(var k=0;k<4;k++)o+='<text x="'+(xa+(xb-xa)*(k+.5)/4)+'" y="42" text-anchor="middle" font-size="10" fill="#9FC3E6">W'+(k+1)+'</text>';});
+    o+='<line x1="0" x2="'+W+'" y1="'+HDR+'" y2="'+HDR+'" stroke="#2A5A8C"/>';
+    var COL={d:"#8FA3B8",a:"#F4B942",p:"#47B5D6",r:"#F2655F",t:"#F4B942"};
+    var bar=function(x,y,w,h,c,tbc,tip){return '<rect x="'+x+'" y="'+y+'" width="'+Math.max(w,4)+'" height="'+h+'" rx="'+h/2+'" fill="'+(tbc?"none":c)+'"'+(tbc?' stroke="'+c+'" stroke-width="1.5" stroke-dasharray="4 3"':"")+'><title>'+esc(tip||"")+'</title></rect>';};
+    var y=HDR+10;
+    order.forEach(function(g){
+      var its=groups[g].sort(function(p1,p2){return p1.s<p2.s?-1:p1.s>p2.s?1:(p1.e<p2.e?-1:1);});
+      var s=its.reduce(function(m,i){return i.s<m?i.s:m;},"9999"), e=its.reduce(function(m,i){return i.e>m?i.e:m;},"0000"), all=its.every(function(i){return i.st==="d";}), ow=[];
+      its.forEach(function(i){i.own.forEach(function(n){if(ow.indexOf(n)<0)ow.push(n);});});
+      o+='<text x="8" y="'+(y+13)+'" fill="#E8F0F8" font-size="13" font-weight="500">'+esc(g.length>26?g.slice(0,25)+"...":g)+'</text>';
+      if(ow.length)o+='<text x="'+Math.min(f(s),500)+'" y="'+(y-1)+'" fill="#9FC3E6" font-size="10">'+esc(ow.slice(0,3).join(", "))+'</text>';
+      o+=bar(f(s),y+3,f(e)-f(s),14,all?COL.d:"#5E7C9C",false,g);
+      var px=f(s);
+      its.forEach(function(i,ix){var yy=y+30+ix*22,x=f(i.s),w=f(i.e)-x,ti=i.t.title,lb=ti.length>36?ti.slice(0,35)+"...":ti;
+        o+='<text x="192" y="'+(yy+9)+'" text-anchor="end" fill="'+(i.st==="d"?"#7C95AE":"#9FC3E6")+'" font-size="10.5">'+esc(lb)+'</text>'+bar(x,yy,w,10,COL[i.st],i.tbc,ti+(i.t.due?" ("+nice(i.t.start||i.t.due)+" to "+nice(i.t.due)+")":" (date to be confirmed)"));
+        o+='<path d="M'+(px-3)+' '+(ix?yy-17:y+17)+' V'+(yy+5)+' H'+(x-1)+'" fill="none" stroke="#5E7C9C" stroke-width="1"/>';
+        px=Math.min(x+6,x+w);});
+      y+=36+its.length*22;});
+    if(td>=mn.slice(0,7)+"-01"&&td<=mx){var tx=f(td);o+='<line x1="'+tx+'" x2="'+tx+'" y1="'+HDR+'" y2="'+H+'" stroke="#FF7A7A" stroke-width="1.5"/><text x="'+tx+'" y="'+(HDR-4)+'" text-anchor="middle" font-size="10" fill="#FF9A9A">Today</text>';}
+    chart='<div class="gxdw"><svg viewBox="0 0 '+W+' '+H+'" style="min-width:640px;width:100%;height:auto;display:block" role="img" aria-label="'+esc(p.name)+' timeline">'+o+'</svg>'+
+      '<div class="gxdk"><span><i style="background:#8FA3B8"></i>Done</span><span><i style="background:#F4B942"></i>Under way</span><span><i style="background:#47B5D6"></i>Planned</span><span><i style="background:#F2655F"></i>At risk or overdue</span><span><i class="dash"></i>Date to be confirmed</span></div></div>';
+  }
+  var und=undated.length?'<p class="meta">No date yet: '+undated.map(function(t){return esc(t.title);}).join("; ")+'</p>':"";
+  return '<div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="dlgtitle"><header><div><h2 id="dlgtitle">'+esc(p.name)+' <span class="tag rag-'+p.rag+'">'+RAG_WORD[p.rag]+'</span></h2><div class="meta">'+esc(p.stage)+' &middot; '+open.length+' open, '+dn+' done</div></div><button data-close="1" aria-label="Close">&times;</button></header><div class="body">'+(chart||'<div class="empty">No dated tasks yet.</div>')+und+
     '<p><button type="button" data-open="'+p.id+'" class="primary">Open this project in the Dashboard</button></p></div></div>';
 }
 document.addEventListener("scroll",function(e){if(e.target&&e.target.classList&&e.target.classList.contains("gxscroll"))gxScroll=e.target.scrollLeft;},true);
@@ -1192,7 +1237,7 @@ function sanitizeBackup(raw){
     if(!out.projects[t.projectId]&&!projectById(t.projectId)){out.skipped++;return;}
     out.tasks[t.id]={projectId:t.projectId,title:s_(t.title,500).trim(),due:d_(t.due),done:!!t.done,doneAt:d_(t.doneAt),
       remind:/^\d{1,2}$/.test(String(t.remind==null?"":t.remind))?String(t.remind):"",snoozeUntil:d_(t.snoozeUntil),ackOn:d_(t.ackOn),high:!!t.high,
-      repeat:["daily","weekly","biweekly","monthly"].indexOf(t.repeat)>-1?t.repeat:"",note:s_(t.note,20000),archived:!!t.archived};
+      repeat:["daily","weekly","biweekly","monthly"].indexOf(t.repeat)>-1?t.repeat:"",note:s_(t.note,20000),archived:!!t.archived,start:d_(t.start),grp:s_(t.grp,80)};
   });
   var notes=raw.notes&&typeof raw.notes==="object"&&!Array.isArray(raw.notes)?raw.notes:{};
   Object.keys(notes).forEach(function(k){
