@@ -1015,20 +1015,32 @@ function viewDone(){
 
 /* ---------- weekly text ---------- */
 function buildUpdate(){
-  var ws=viewWeek, we=weekEnd(ws), sp=filterPid?projectById(filterPid):null;
+  var ws=viewWeek, we=weekEnd(ws), sp=filterPid?projectById(filterPid):null, td=today();
+  /* the wording follows the calendar: a past week is written in the past tense, the current week mixes
+     past (done), present (today) and future (still to do), and a coming week is all future */
+  var phase=we<td?"past":ws>td?"future":"now";
   var dots={Green:"\uD83D\uDFE2",Amber:"\uD83D\uDFE1",Red:"\uD83D\uDD34"};
   var ps=liveProjects().filter(function(p){return !filterPid||p.id===filterPid;});
   function sh(x){return x.replace(/\s*\([^)]*\)/g,"").trim();}
   function list(a,fn,n){return a.slice(0,n).map(fn).join("; ");}
   function one(s){return (s||"").trim().split(/\n+/).map(function(x){return x.replace(/^[-\u2022]\s*/,"");}).join("; ");}
-  var L=["*Tech Task Force - weekly update"+(sp?": "+sp.name:"")+"*",nice(ws)+" to "+niceY(we),""];
+  function dayOf(s){return parse(s).toLocaleDateString("en-GB",{weekday:"short"});}
+  function due(t){return sh(t.title)+(t.due?" ("+nice(t.due)+")":"");}
+  function more(a,n){return a.length>n?" (+"+(a.length-n)+" more)":"";}
+  var L=["*Tech Task Force - weekly update"+(sp?": "+sp.name:"")+"*",nice(ws)+" to "+niceY(we)+(phase==="now"?" (as at "+nice(td)+")":""),""];
   ps.forEach(function(p){
     var done=S.tasks.filter(function(t){return t.projectId===p.id&&t.done&&t.doneAt>=ws&&t.doneAt<=we;});
-    var o=tasksOf(p.id,false).filter(function(t){return !t.archived;}).sort(sortOpen), n=S.notes[p.id+"_"+ws]||{};
-    L.push((dots[p.rag]||"")+" *"+p.name+"* - "+RAG_WORD[p.rag]);
+    var open=tasksOf(p.id,false).filter(function(t){return !t.archived;}).sort(sortOpen), n=S.notes[p.id+"_"+ws]||{};
+    var late=[],today_=[],next=[];
+    if(phase==="past"){late=open.filter(function(t){return t.due&&t.due<=we;});}
+    else if(phase==="future"){next=open.filter(function(t){return t.due&&t.due>=ws&&t.due<=we;});}
+    else{open.forEach(function(t){if(t.due&&t.due<td)late.push(t);else if(t.due===td)today_.push(t);else next.push(t);});}
     done.sort(function(a,b){return a.doneAt<b.doneAt?-1:a.doneAt>b.doneAt?1:0;});
-    if(done.length)L.push("Done this week: "+list(done,function(t){return sh(t.title)+" ("+parse(t.doneAt).toLocaleDateString("en-GB",{weekday:"short"})+")";},done.length));
-    if(o.length)L.push("Next: "+list(o,function(t){return sh(t.title)+(t.due?" ("+nice(t.due)+")":"");},2));
+    L.push((dots[p.rag]||"")+" *"+p.name+"* - "+RAG_WORD[p.rag]);
+    if(done.length)L.push((phase==="past"?"Completed: ":"Completed this week: ")+list(done,function(t){return sh(t.title)+" ("+dayOf(t.doneAt)+")";},done.length));
+    if(late.length)L.push((phase==="past"?"Not completed: ":"Overdue: ")+list(late,due,3)+more(late,3));
+    if(today_.length)L.push("Working on today: "+list(today_,function(t){return sh(t.title);},3)+more(today_,3));
+    if(next.length)L.push((phase==="future"?"Will do: ":"Will do next: ")+list(next,due,3)+more(next,3));
     if(one(n.blockers))L.push("Needs support: "+one(n.blockers));
     if(one(n.comments))L.push("Note: "+one(n.comments));
     L.push("");
