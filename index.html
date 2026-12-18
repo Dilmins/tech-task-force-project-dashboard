@@ -691,6 +691,7 @@ html:root:root:root{--bar-Green:#70AD47;--bar-Amber:#FFC000;--bar-Red:#FF0000;--
 .gxmng{margin:0 0 10px;border:1px solid #CFE4CF;border-radius:10px;background:#fff}.gxmng>summary{cursor:pointer;padding:8px 12px;font-weight:600;color:#14501C;list-style:none}.gxmng>summary::-webkit-details-marker{display:none}.gxmng>summary::before{content:"\25B8";display:inline-block;width:1.1em}.gxmng[open]>summary::before{content:"\25BE"}
 .gxmlist{display:flex;flex-wrap:wrap;gap:4px 18px;padding:2px 12px 10px}.gxmlist label{min-height:30px}.gxmlist input{accent-color:#14501C;width:18px;height:18px}
 body.present .gxmng{display:none}.panel .gxmng{border:0;margin:0}
+.gxhead{display:flex;align-items:center;gap:14px;min-width:0}.gxhead h2{margin:0}.gxlogo{height:46px;width:auto;display:block;flex:none}body.present .gxlogo{height:clamp(46px,2.6vw + 20px,84px)}@media(max-width:600px){.gxlogo{height:34px}.gxhead{gap:10px}}
 @media (max-width:520px){.gd{--lw:150px}.gdl{font-size:12px;padding:7px 6px}}
 </style>
 <div class="band">
@@ -1091,6 +1092,7 @@ function gxManager(all){
   var hid=all.filter(function(p){return p.hidden;}).length;
   return '<details class="gxmng"'+(gxMng?' open':'')+'><summary>Show or hide projects'+(hid?' ('+hid+' hidden)':'')+'</summary><div class="gxmlist">'+all.map(function(p){return '<label class="check" data-pid="'+p.id+'"><input type="checkbox" data-act="gxshow"'+(p.hidden?'':' checked')+'> '+esc(p.name)+'</label>';}).join('')+'</div></details>';
 }
+function gxLogo(){var i=document.querySelector(".band .logochip img");return i?'<img class="gxlogo" src="'+i.src+'" alt="Elpitiya Plantations">':'';}
 function viewGantt(){
   var allp=allLive(), ps=liveProjects();
   if(!allp.length)return '<div class="panel hero"><b>No projects yet</b>Add a project on the Dashboard tab and it appears here.</div>';
@@ -1119,7 +1121,7 @@ function viewGantt(){
     return '<button type="button" class="gxr" data-act="gxproj" data-pid="'+p.id+'" aria-label="'+esc(p.name)+', '+RAG_WORD[p.rag]+', '+r.pct+'% done. Open timeline"><div class="gxl"><span class="gxnm">'+esc(p.name)+'</span><small>'+esc(p.stage)+' &middot; '+r.pct+'% done'+(r.ov?' &middot; <b>'+r.ov+' overdue</b>':'')+'</small></div><div class="gxt">'+grid+bar+tline+'</div></button>';
   }).join("");
   var on=document.body.classList.contains("present");
-  return '<div class="gx"><div class="mvbar"><div><h2>Project timeline</h2></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+
+  return '<div class="gx"><div class="mvbar"><div class="gxhead">'+gxLogo()+'<h2>Tech Task Force - Project Timeline</h2></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+
     '<div class="gxtop gxkey" aria-hidden="true"><span><i class="g"></i>On track</span><span><i class="a"></i>At risk</span><span><i class="r"></i>Delayed</span><span><i class="t"></i>Today</span><span>Darker part = done</span></div>'+
     '<div class="gxboard"><div class="gxr hd"><div class="gxl"></div><div class="gxt">'+months+'<i class="gxtd"><span>Today</span></i></div></div>'.replace('<i class="gxtd">','<i class="gxtd" style="left:'+tx+'%">')+body+'</div></div>';
 }
