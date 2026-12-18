@@ -690,7 +690,11 @@ html:root:root:root{--bar-Green:#70AD47;--bar-Amber:#FFC000;--bar-Red:#FF0000;--
 #modal.stay .dlg{animation:none}
 .gxmng{margin:0 0 10px;border:1px solid #CFE4CF;border-radius:10px;background:#fff}.gxmng>summary{cursor:pointer;padding:8px 12px;font-weight:600;color:#14501C;list-style:none}.gxmng>summary::-webkit-details-marker{display:none}.gxmng>summary::before{content:"\25B8";display:inline-block;width:1.1em}.gxmng[open]>summary::before{content:"\25BE"}
 .gxmlist{display:flex;flex-wrap:wrap;gap:4px 18px;padding:2px 12px 10px}.gxmlist label{min-height:30px}.gxmlist input{accent-color:#14501C;width:18px;height:18px}
-body.present .gxmng{display:none}.panel .gxmng{border:0;margin:0}
+body.present .gxmng{display:none}
+.gxtd,.gdov i.td{pointer-events:auto}
+.gxtd::before,.gdov i.td::before{content:"";position:absolute;top:0;bottom:0;left:-8px;width:18px}
+.gxtd:hover::after,.gdov i.td:hover::after{content:attr(data-d);position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#0B0B0B;color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:6px;white-space:nowrap;z-index:9;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.gdov i.td:hover::after{top:22px}.panel .gxmng{border:0;margin:0}
 .gxhead{display:flex;align-items:center;gap:14px;min-width:0}.gxhead h2{margin:0}.gxlogo{height:46px;width:auto;display:none;flex:none}body.present .gxlogo{display:block;height:clamp(46px,2.6vw + 20px,84px)}@media(max-width:600px){.gxlogo{height:34px}.gxhead{gap:10px}}
 @media (max-width:520px){.gd{--lw:150px}.gdl{font-size:12px;padding:7px 6px}}
 </style>
@@ -1369,6 +1373,8 @@ view.addEventListener("click",function(e){
   var pid=c.getAttribute("data-pid"); cardOpen[pid]=true; saveOpen(); render();
   var oc=view.querySelector('.card[data-pid="'+pid+'"] .ctoggle'); if(oc)oc.focus();
 });
+/* hovering a Today line shows the current date, read from the clock at that moment so it is never stale */
+document.addEventListener("mouseover",function(e){var t=e.target&&e.target.closest?e.target.closest(".gxtd,.gdov i.td"):null;if(t)t.setAttribute("data-d","Today: "+new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));});
 /* the timeline follows the calendar: when the date changes (left open overnight, or reopened later) the page redraws */
 var shownDay=today(), centredFor="";
 function dayCheck(){if(today()!==shownDay){shownDay=today();centredFor="";viewWeek=mondayOf(new Date());if(typeof schedule==="function")schedule();}}
