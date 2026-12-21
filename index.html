@@ -1691,7 +1691,7 @@ function invTotal(i){return (+i.qty||0)*(+i.unit||0)+(+i.extra||0);}
 function invStat(i){return i.received?"Received":(INV_ST.indexOf(i.status)>-1?i.status:"Ordered");}
 function invLate(i,td){return invStat(i)!=="Received"&&invStat(i)!=="To order"&&!!i.expected&&i.expected<td;}
 function projName(id){var p=projectById(id);return p?p.name:"General";}
-function invSums(list){var m={};list.forEach(function(i){var s=invStat(i);if(s==="To order")return;var c=i.cur||"LKR",t=invTotal(i);if(t)m[c]=(m[c]||0)+t;});return Object.keys(m).map(function(c){return c+" "+fnum(m[c],0);}).join(" + ")||"-";}
+function invSums(list){var m={};list.forEach(function(i){var s=invStat(i);if(s==="To order")return;var c=i.cur||"LKR",t=invTotal(i);if(t)m[c]=(m[c]||0)+t;});return Object.keys(m).map(function(c){return c+" "+fnum(m[c],2);}).join(" + ")||"-";}
 function viewInv(){
   if(!loaded.inventory)return '<div class="panel hero"><b>Loading the inventory</b>This takes a moment.</div>';
   var td=today(), all=S.inventory.slice(), q=(invFilt.q||"").toLowerCase();
