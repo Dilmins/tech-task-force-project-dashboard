@@ -1139,7 +1139,7 @@ function gxPace(ts,td){
   var n=ts.length; if(!n)return null;
   var dn=ts.filter(function(t){return t.done;}).length, pn=ts.filter(function(t){return t.due&&t.due<=td;}).length;
   var ap=Math.round(dn*100/n), pp=Math.round(pn*100/n), gap=pp-ap, k,txt;
-  if(gap<=5){k=ap>pp+5?"ahead":"on";txt=ap>pp+5?"Ahead of plan":"On schedule";}else if(gap<=20){k="slip";txt="Slightly behind";}else{k="bad";txt="Behind plan";}
+  if(gap<=20){k=ap>pp+5?"ahead":"on";txt=ap>pp+5?"Ahead of plan":"On schedule";}else{k="bad";txt="Behind plan";}
   var late=ts.filter(function(t){return !t.done&&t.start&&t.start<td&&/^Not started/i.test((noteOf(t)||"").split(/\r?\n/)[0]);}).length;
   return {n:n,dn:dn,pn:pn,ap:ap,pp:pp,gap:gap,k:k,txt:txt,late:late};
 }
