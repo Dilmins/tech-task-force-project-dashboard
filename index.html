@@ -720,6 +720,13 @@ body.present .gxmng{display:none}
 .gdk i.ar{width:18px;height:2px;background:#4C7A4F;border-radius:0}
 .gdk i.cr{width:14px;height:8px;background:#70AD47;box-shadow:0 0 0 2px #0B0B0B}
 .gdk i.wr{width:18px;height:2px;background:#FF0000;border-radius:0}
+.gxpl{position:absolute;top:50%;width:3px;height:1.9em;margin:-.95em 0 0 -1.5px;background:#0B0B0B;border-radius:2px;z-index:2}
+.gxpc,.gdst .gxpc{display:inline-block;align-self:flex-start;border-radius:99px;padding:1px 10px;font-size:.78em;font-weight:700;color:#000;margin-top:2px}
+.gxpc.k-on,.gxpc.k-ahead{background:#70AD47}.gxpc.k-slip{background:#FFC000}.gxpc.k-bad{background:#FF0000;color:#fff}
+.gdst{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;padding:8px 12px;border:1px solid #CFE4CF;border-radius:10px;background:#F3F9F3;font-size:13px;color:#0B0B0B}
+.gdst .gxpc{margin:0;font-size:12.5px}.gdstw{color:#0B0B0B;font-weight:600;border-left:3px solid #FFC000;padding-left:8px}
+.gdbg{flex:none;white-space:nowrap}.gdlate{background:#FFC000;color:#000;border-radius:4px;padding:0 4px;font-size:10px;margin-left:4px}
+.gxkey i.pl{display:inline-block;width:3px;height:12px;background:#0B0B0B;border-radius:2px;margin-right:6px;vertical-align:-2px}
 @media (max-width:900px){.gc{display:none}.gd{--lw:230px;min-width:700px}.gd.wide{min-width:1300px}}
 .gxhead{display:flex;align-items:center;gap:14px;min-width:0}.gxhead h2{margin:0}.gxlogo{height:46px;width:auto;display:none;flex:none}body.present .gxlogo{display:block;height:clamp(46px,2.6vw + 20px,84px)}@media(max-width:600px){.gxlogo{height:34px}.gxhead{gap:10px}}
 @media (max-width:520px){.gd{--lw:150px}.gdl{font-size:12px;padding:7px 6px}}
@@ -1127,6 +1134,15 @@ function goToCard(pid){
 /* ---------- Gantt chart: one bar per project, first to last due date ---------- */
 var gxScroll=0;
 var gxMng=false;
+/* where a project stands today: share of its tasks whose due date has arrived (plan) against the share actually done */
+function gxPace(ts,td){
+  var n=ts.length; if(!n)return null;
+  var dn=ts.filter(function(t){return t.done;}).length, pn=ts.filter(function(t){return t.due&&t.due<=td;}).length;
+  var ap=Math.round(dn*100/n), pp=Math.round(pn*100/n), gap=pp-ap, k,txt;
+  if(gap<=5){k=ap>pp+5?"ahead":"on";txt=ap>pp+5?"Ahead of plan":"On schedule";}else if(gap<=20){k="slip";txt="Slightly behind";}else{k="bad";txt="Behind plan";}
+  var late=ts.filter(function(t){return !t.done&&t.start&&t.start<td&&/^Not started/i.test((noteOf(t)||"").split(/\r?\n/)[0]);}).length;
+  return {n:n,dn:dn,pn:pn,ap:ap,pp:pp,gap:gap,k:k,txt:txt,late:late};
+}
 function gxManager(all){
   var hid=all.filter(function(p){return p.hidden;}).length;
   return '<details class="gxmng"'+(gxMng?' open':'')+'><summary>Show or hide projects'+(hid?' ('+hid+' hidden)':'')+'</summary><div class="gxmlist">'+all.map(function(p){return '<label class="check" data-pid="'+p.id+'"><input type="checkbox" data-act="gxshow"'+(p.hidden?'':' checked')+'> '+esc(p.name)+'</label>';}).join('')+'</div></details>';
@@ -1140,7 +1156,7 @@ function viewGantt(){
   ps.forEach(function(p){
     var ts=S.tasks.filter(function(t){return t.projectId===p.id&&!t.archived;}), ds=ts.filter(function(t){return t.due;}).map(function(t){return t.due;}).sort();
     var dn=ts.filter(function(t){return t.done;}).length, ov=ts.filter(function(t){return !t.done&&t.due&&t.due<td;}).length;
-    rows.push({p:p,ds:ds,pct:ts.length?Math.round(dn*100/ts.length):0,ov:ov});
+    rows.push({p:p,ds:ds,pct:ts.length?Math.round(dn*100/ts.length):0,ov:ov,pace:gxPace(ts,td)});
     if(ds.length){var a=parse(ds[0]),b=parse(ds[ds.length-1]);if(a<lo)lo=a;if(b>hi)hi=b;}
   });
   var start=new Date(lo.getFullYear(),lo.getMonth(),1), end=new Date(hi.getFullYear(),hi.getMonth()+1,1), maxEnd=new Date(start.getFullYear(),start.getMonth()+12,1);
@@ -1156,12 +1172,12 @@ function viewGantt(){
     var p=r.p, bar="";
     if(!r.ds.length)bar='<span class="gxnone">No dates yet</span>';
     else{var a=pos(parse(r.ds[0])), b=pos(parse(r.ds[r.ds.length-1])); if(b-a<1.2)b=Math.min(100,a+1.2);
-      bar='<div class="gxbar '+p.rag+'" style="left:'+a.toFixed(2)+'%;width:'+(b-a).toFixed(2)+'%"><i style="width:'+r.pct+'%"></i></div>';}
-    return '<button type="button" class="gxr" data-act="gxproj" data-pid="'+p.id+'" aria-label="'+esc(p.name)+', '+RAG_WORD[p.rag]+', '+r.pct+'% done. Open timeline"><div class="gxl"><span class="gxnm">'+esc(p.name)+'</span><small>'+esc(p.stage)+' &middot; '+r.pct+'% done'+(r.ov?' &middot; <b>'+r.ov+' overdue</b>':'')+'</small></div><div class="gxt">'+grid+bar+tline+'</div></button>';
+      bar='<div class="gxbar '+p.rag+'" style="left:'+a.toFixed(2)+'%;width:'+(b-a).toFixed(2)+'%"><i style="width:'+r.pct+'%"></i></div>'+(r.pace?'<i class="gxpl" style="left:'+(a+(b-a)*r.pace.pp/100).toFixed(2)+'%" title="Should be '+r.pace.pp+'% done by today"></i>':"");}
+    return '<button type="button" class="gxr" data-act="gxproj" data-pid="'+p.id+'" aria-label="'+esc(p.name)+', '+RAG_WORD[p.rag]+', '+r.pct+'% done'+(r.pace?', should be '+r.pace.pp+'%, '+r.pace.txt:'')+'. Open timeline"><div class="gxl"><span class="gxnm">'+esc(p.name)+'</span><small>'+esc(p.stage)+' &middot; '+r.pct+'% done'+(r.pace?' of '+r.pace.pp+'% planned':'')+(r.ov?' &middot; <b>'+r.ov+' overdue</b>':'')+'</small>'+(r.pace?'<span class="gxpc k-'+r.pace.k+'">'+r.pace.txt+'</span>':'')+'</div><div class="gxt">'+grid+bar+tline+'</div></button>';
   }).join("");
   var on=document.body.classList.contains("present");
   return '<div class="gx"><div class="mvbar"><div class="gxhead">'+gxLogo()+'<h2>Tech Task Force - Project Timeline</h2></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+
-    '<div class="gxtop gxkey" aria-hidden="true"><span><i class="g"></i>On track</span><span><i class="a"></i>At risk</span><span><i class="r"></i>Delayed</span><span><i class="t"></i>Today</span><span>Darker part = done</span></div>'+
+    '<div class="gxtop gxkey" aria-hidden="true"><span><i class="g"></i>On track</span><span><i class="a"></i>At risk</span><span><i class="r"></i>Delayed</span><span><i class="t"></i>Today</span><span>Darker part = done</span><span><i class="pl"></i>Planned progress by today</span></div>'+
     '<div class="gxboard"><div class="gxr hd"><div class="gxl"></div><div class="gxt">'+months+'<i class="gxtd"><span>Today</span></i></div></div>'.replace('<i class="gxtd">','<i class="gxtd" style="left:'+tx+'%">')+body+'</div></div>';
 }
 var gxSel="",gxClosed={},gxFilt="all",gxWide=false,gxLinks=[];
@@ -1182,7 +1198,7 @@ function gxProjHtml(pid){
     if(!e)e=ymd(addDays(parse(s),10)); if(e<s)e=s;
     var nl=(noteOf(t)||"").split(/\r?\n/)[0], own=[];
     if(nl.indexOf(" · ")>-1)own=nl.split(" · ").slice(1).join(", ").split(/\s*,\s*/).filter(Boolean);
-    all.push({t:t,s:s,e:e,st:gxState(t,td),tbc:!t.due,own:own,g:t.grp||"Other tasks",pre:(t.pre||"").split(",").filter(Boolean),ms:!!t.ms});
+    all.push({t:t,s:s,e:e,st:gxState(t,td),tbc:!t.due,own:own,g:t.grp||"Other tasks",pre:(t.pre||"").split(",").filter(Boolean),ms:!!t.ms,late:!t.done&&!!t.start&&t.start<td&&/^Not started/i.test(nl)});
   });
   var byId={}; all.forEach(function(i){byId[i.t.id]=i;});
   all.forEach(function(i){i.pre=i.pre.filter(function(x){return byId[x]&&x!==i.t.id;});i.con=[];
@@ -1196,6 +1212,7 @@ function gxProjHtml(pid){
   var cnt={all:all.length,open:all.filter(function(i){return i.st!=="d";}).length,risk:all.filter(function(i){return i.st==="k"||i.st==="x";}).length,done:all.filter(function(i){return i.st==="d";}).length};
   var items=all.filter(function(i){return gxFilt==="all"||(gxFilt==="open"&&i.st!=="d")||(gxFilt==="risk"&&(i.st==="k"||i.st==="x"))||(gxFilt==="done"&&i.st==="d");});
   var chips=[["all","All"],["open","Open"],["risk","At risk or delayed"],["done","Done"]].map(function(c){return '<button type="button" data-gd="chip" data-v="'+c[0]+'" aria-pressed="'+(gxFilt===c[0])+'">'+c[1]+' ('+cnt[c[0]]+')</button>';}).join("");
+  var pcs=gxPace(ts,td), strip=pcs?'<div class="gdst"><span class="gxpc k-'+pcs.k+'">'+pcs.txt+'</span><span><b>Today ('+nice(td)+')</b>: '+pcs.dn+' of '+pcs.n+' tasks done ('+pcs.ap+'%); '+pcs.pn+(pcs.pn===1?' was':' were')+' due by now ('+pcs.pp+'%)</span>'+(pcs.late?'<span class="gdstw">'+pcs.late+' task'+(pcs.late>1?'s':'')+' should have started</span>':'')+'</div>':"";
   var ctl='<div class="gdc">'+chips+'<button type="button" data-gd="wide" aria-pressed="'+gxWide+'" class="gdwide">'+(gxWide?"Zoom out":"Zoom in")+'</button></div>';
   var chart="";
   if(all.length){
@@ -1227,7 +1244,7 @@ function gxProjHtml(pid){
         var dur=Math.round((parse(i.e)-parse(i.s))/864e5)+1, bar;
         if(i.ms)bar='<span class="gdm s'+i.st+(crit[t.id]?' crit':'')+'" style="left:'+pc(t.due||i.s).toFixed(3)+'%"></span>';
         else bar='<span class="gdb s'+i.st+(i.tbc?" tbc":"")+(crit[t.id]?" crit":"")+'" style="left:'+pc(i.s).toFixed(3)+'%;width:'+Math.max(pc(i.e)-pc(i.s),.5).toFixed(3)+'%"></span>';
-        body+='<button type="button" class="gdr'+(sel?" sel":"")+'" data-gd="task" data-tid="'+t.id+'" aria-expanded="'+sel+'" title="'+esc(tip)+'"><span class="gdl'+(i.st==="d"?" dn":"")+'"><span class="gn">'+(i.ms?"◆ ":"")+(i.st==="d"?"✓ ":"")+esc(t.title)+(i.con.length?' <b class="gdwarn" title="Starts before a predecessor finishes">!</b>':"")+(crit[t.id]?' <b class="gdcp" title="On the critical path">CP</b>':"")+'</span><span class="gc go">'+esc(i.own.join(", "))+'</span><span class="gc gs">'+nice(i.s)+'</span><span class="gc ge">'+(t.due?nice(t.due):"TBC")+'</span><span class="gc gdn2">'+(t.due?dur+"d":"")+'</span></span><span class="gdt">'+bar+'</span></button>';
+        body+='<button type="button" class="gdr'+(sel?" sel":"")+'" data-gd="task" data-tid="'+t.id+'" aria-expanded="'+sel+'" title="'+esc(tip)+'"><span class="gdl'+(i.st==="d"?" dn":"")+'"><span class="gn">'+(i.ms?"◆ ":"")+(i.st==="d"?"✓ ":"")+esc(t.title)+'</span><span class="gdbg">'+(i.con.length?'<b class="gdwarn" title="Starts before a predecessor finishes">!</b>':"")+(crit[t.id]?'<b class="gdcp" title="On the critical path">CP</b>':"")+(i.late?'<b class="gdlate" title="Its start date has passed but it is marked Not started">LATE START</b>':"")+'</span><span class="gc go">'+esc(i.own.join(", "))+'</span><span class="gc gs">'+nice(i.s)+'</span><span class="gc ge">'+(t.due?nice(t.due):"TBC")+'</span><span class="gc gdn2">'+(t.due?dur+"d":"")+'</span></span><span class="gdt">'+bar+'</span></button>';
         if(sel){
           body+='<div class="gdp" data-tid="'+t.id+'"><div class="gdph"><b>'+esc(t.title)+'</b> <span class="gdchip s'+i.st+'">'+GX_NAME[i.st]+(i.tbc?", date to be confirmed":"")+'</span></div>'+
             '<div class="gdpf"><label>Start<input type="date" data-gdate="start" value="'+esc(t.start||"")+'"></label><label>Due<input type="date" data-gdate="due" value="'+esc(t.due||"")+'"></label>'+
@@ -1238,10 +1255,10 @@ function gxProjHtml(pid){
       });
     });
     chart='<div class="gdscroll"><div class="gd'+(gxWide?" wide":"")+'" style="min-width:'+Math.max(gxWide?1700:980,560+Math.round((T1-T0)*(gxWide?12:6)))+'px"><div class="gdh"><span class="gdl gdhl"><span class="gn">Task</span><span class="gc go">Owner</span><span class="gc gs">Start</span><span class="gc ge">Finish</span><span class="gc gdn2">Days</span></span><span class="gdt">'+hd+'</span></div><div class="gdov">'+ov+'</div>'+(body||'<div class="empty" style="padding:14px">Nothing matches this filter.</div>')+'<svg class="gdsvg" aria-hidden="true"></svg></div></div>'+
-      '<div class="gdk"><span><i class="sa"></i>On track or done</span><span><i class="sk"></i>At risk</span><span><i class="sx"></i>Delayed or overdue</span><span><i class="sp"></i>Not started</span><span><i class="tb"></i>Date to be confirmed</span><span><i class="ms"></i>Milestone</span><span><i class="ar"></i>Predecessor link</span><span><i class="cr"></i>Critical path</span><span><i class="wr"></i>Starts before predecessor ends</span></div>';
+      '<div class="gdk"><span><i class="sa"></i>On track or done</span><span><i class="sk"></i>At risk</span><span><i class="sx"></i>Delayed or overdue</span><span><i class="sp"></i>Not started</span><span><i class="tb"></i>Date to be confirmed</span><span><i class="ms"></i>Milestone</span><span><i class="ar"></i>Predecessor link</span><span><i class="cr"></i>Critical path</span><span><i class="wr"></i>Starts before predecessor ends</span><span><b class="gdlate">LATE START</b> Start date passed, still Not started</span></div>';
   }
   var und=undated.length?'<p class="meta">No date yet: '+undated.map(function(t){return esc(t.title);}).join("; ")+'</p>':"";
-  return '<div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="dlgtitle"><header><div><h2 id="dlgtitle">'+esc(p.name)+' <span class="tag rag-'+p.rag+'">'+RAG_WORD[p.rag]+'</span></h2><div class="meta">'+esc(p.stage)+' &middot; '+open.length+' open, '+dn+' done</div></div><button data-close="1" aria-label="Close">&times;</button></header><div class="body">'+(all.length?ctl+chart:'<div class="empty">No dated tasks yet.</div>')+und+
+  return '<div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="dlgtitle"><header><div><h2 id="dlgtitle">'+esc(p.name)+' <span class="tag rag-'+p.rag+'">'+RAG_WORD[p.rag]+'</span></h2><div class="meta">'+esc(p.stage)+' &middot; '+open.length+' open, '+dn+' done</div></div><button data-close="1" aria-label="Close">&times;</button></header><div class="body">'+(all.length?strip+ctl+chart:'<div class="empty">No dated tasks yet.</div>')+und+
     '<p><button type="button" data-open="'+p.id+'" class="primary">Open this project in the Dashboard</button></p></div></div>';
 }
 /* predecessors, milestones, dependency arrows */
