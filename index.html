@@ -1205,7 +1205,7 @@ function viewGantt(){
     return '<button type="button" class="gxr" data-act="gxproj" data-pid="'+p.id+'" aria-label="'+esc(p.name)+', '+RAG_WORD[p.rag]+', '+r.pct+'% done'+(r.pace?', should be '+r.pace.pp+'%, '+r.pace.txt:'')+'. Open timeline"><div class="gxl"><span class="gxnm">'+esc(p.name)+'</span><small>'+esc(p.stage)+' &middot; '+r.pct+'% done'+(r.pace?' of '+r.pace.pp+'% planned':'')+(r.ov?' &middot; <b>'+r.ov+' overdue</b>':'')+'</small>'+(r.pace?'<span class="gxpc k-'+r.pace.k+'">'+r.pace.txt+'</span>':'')+'</div><div class="gxt">'+grid+bar+tline+'</div></button>';
   }).join("");
   var on=document.body.classList.contains("present");
-  return '<div class="gx"><div class="mvbar"><div class="gxhead">'+gxLogo()+'<h2>Tech Task Force - Project Timeline</h2></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+
+  return '<div class="gx"><div class="mvbar"><div class="gxhead">'+gxLogo()+'<h2>Tech Task Force - Gantt Chart</h2></div><button type="button" class="primary mvpresent" data-act="mvpresent">'+(on?"Exit full screen":"Present full screen")+'</button></div>'+
     gxRangeBar("data-act")+
     '<div class="gxtop gxkey" aria-hidden="true"><span><i class="g"></i>On track</span><span><i class="a"></i>At risk</span><span><i class="r"></i>Delayed</span><span><i class="t"></i>Today</span><span>Darker part = done</span><span><i class="pl"></i>Planned progress by today</span></div>'+
     '<div class="gxboard"><div class="gxr hd"><div class="gxl"></div><div class="gxt">'+months+'<i class="gxtd"><span>Today</span></i></div></div>'.replace('<i class="gxtd">','<i class="gxtd" style="left:'+tx+'%">')+body+'</div></div>';
